@@ -1,41 +1,24 @@
-/* ============================================================
-   MOOD 2016 — niente glassmorphism, solo bevel e marquee.
-   Font di sistema, bordi outset, scrollbar da parco giochi.
-   ============================================================ */
+/* bleood-inspired: black, grain, monochrome, tiny mono labels in the corners. */
 
 :root {
-  --win-face: #c0c0c0;
-  --win-light: #ffffff;
-  --win-dark: #808080;
-  --win-navy: #000080;
-  --lcd: #00e436;
-  --font-ui: Tahoma, Verdana, "Segoe UI", sans-serif;
-  --font-title: Verdana, Tahoma, sans-serif;
-  --font-mono: "Courier New", Courier, monospace;
+  --bg: #000000;
+  --ink: #d9d9d9;
+  --dim: #8a8a8a;
+  --faint: #555555;
+  --line: #2b2b2b;
+  --font: "Courier Prime", "Courier New", Courier, monospace;
 }
 
 * { box-sizing: border-box; }
 
 html, body {
   margin: 0; height: 100%; overflow: hidden;
-  cursor: crosshair;
-  color: #ffffff;
-  font-family: var(--font-ui);
-  background-color: #00001a;
-  background-image:
-    radial-gradient(1px 1px at 22px 34px, #ffffff 50%, transparent 51%),
-    radial-gradient(1px 1px at 88px 120px, #cfe8ff 50%, transparent 51%),
-    radial-gradient(2px 2px at 150px 60px, #ffffff 50%, transparent 51%),
-    radial-gradient(1px 1px at 60px 170px, #ffe9a8 50%, transparent 51%);
-  background-size: 190px 190px;
-  animation: starfield 90s linear infinite;
-}
-@keyframes starfield {
-  from { background-position: 0 0, 0 0, 0 0, 0 0; }
-  to   { background-position: 0 190px, 0 190px, 0 190px, 0 190px; }
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
 }
 
-::selection { background: #ffff00; color: #0000ee; }
+::selection { background: #d9d9d9; color: #000; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px;
@@ -43,246 +26,128 @@ html, body {
 }
 
 .skip {
-  position: fixed; left: 10px; top: -60px; z-index: 90;
-  background: var(--win-face); color: #000; font-weight: bold; font-size: 12px;
-  padding: 6px 12px; text-decoration: none;
-  border: 2px outset var(--win-light);
+  position: fixed; left: 14px; top: -48px; z-index: 90;
+  background: #000; color: var(--ink); font-size: 12px;
+  padding: 6px 10px; border: 1px solid var(--line); text-decoration: underline;
 }
-.skip:focus { top: 10px; }
+.skip:focus { top: 12px; }
 
 #scene { position: fixed; inset: 0; }
-#scene canvas { display: block; width: 100%; height: 100%; cursor: move; }
+#scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 #scene canvas:active { cursor: grabbing; }
 
-.vignette { display: none; }
+/* film grain + vignette */
+.grain {
+  position: fixed; inset: -60px; z-index: 5; pointer-events: none; opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 0.9s steps(3) infinite;
+}
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-24px, 14px); }
+  66% { transform: translate(18px, -20px); }
+  100% { transform: translate(0, 0); }
+}
+.vignette {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.88) 100%);
+}
 
 /* ---------- Schermo 2D di riserva ---------- */
 #fallback-screen { display: none; }
 body.no-webgl #fallback-screen {
-  display: flex; position: fixed; inset: 0;
-  align-items: center; justify-content: center; padding: 90px 14px 130px;
+  display: flex; position: fixed; inset: 0; z-index: 2;
+  align-items: center; justify-content: center; padding: 76px 14px 110px;
 }
 body.no-webgl #scene { display: none; }
 .fallback-canvas {
   width: min(1024px, 97vw); height: auto; aspect-ratio: 1024 / 640;
-  border: 6px outset #9a9a9a; background: #000;
+  border: 1px solid var(--line); background: #050505;
 }
 
-/* ---------- Titlebar Win98 ---------- */
+/* ---------- Angoli: intestazione ---------- */
 .hud-top {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 38px;
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 3px 6px 3px 8px;
-  background: linear-gradient(90deg, var(--win-navy), #1084d0);
-  border-bottom: 2px solid #000040;
-  font-family: var(--font-title);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 20px 24px; pointer-events: none;
 }
-.brand { display: flex; gap: 8px; align-items: center; text-decoration: none; color: #fff; min-width: 0; }
+.hud-top > * { pointer-events: auto; }
+
+.brand { display: flex; gap: 10px; align-items: baseline; text-decoration: none; color: var(--ink); }
 .brand-mark {
-  font-family: var(--font-mono); font-weight: bold; font-size: 15px; line-height: 1;
-  color: #000; background: var(--win-face); padding: 4px 6px;
-  border: 2px outset var(--win-light);
+  font-family: var(--font); font-weight: 700; font-size: 14px; color: #fff;
 }
-.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-text strong { font-size: 13px; letter-spacing: 0.01em; white-space: nowrap; }
-.brand-text small { color: #b9d4ff; font-size: 10px; font-style: italic; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.5; }
+.brand-text strong {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: lowercase;
+}
+.brand-text small { color: var(--faint); font-size: 11px; letter-spacing: 0.08em; }
 
-.hud-top-right { display: flex; align-items: center; gap: 6px; flex: none; }
-.hud-hint { color: #d6e6ff; font-size: 11px; margin-right: 4px; }
-.hud-hint code { font-family: var(--font-mono); background: #000; color: var(--lcd); padding: 1px 5px; }
+.hud-top-right { display: flex; align-items: baseline; gap: 18px; font-size: 12px; }
+.hud-hint { color: var(--faint); letter-spacing: 0.06em; }
+.hud-hint code { color: var(--dim); font-family: var(--font); }
+.top-link { color: var(--dim); text-decoration: underline; text-underline-offset: 3px; }
+.top-link:hover, .top-link:focus-visible { color: #fff; }
 
-.win-btn, .top-link {
-  font-family: var(--font-ui); font-size: 11px; font-weight: bold; color: #000;
-  background: var(--win-face); border: 2px outset var(--win-light);
-  padding: 3px 9px; cursor: pointer; text-decoration: none; line-height: 1.4;
-}
-.win-btn { width: 26px; padding: 3px 0; text-align: center; }
-.win-btn:active, .top-link:active { border-style: inset; }
-.top-link:hover { color: var(--win-navy); text-decoration: underline; }
-
-/* ---------- Marquee giallo fluo ---------- */
-.marquee-bar {
-  position: fixed; top: 38px; left: 0; right: 0; z-index: 39; height: 23px;
-  background: #ffff00; color: #000; border-bottom: 2px solid #000;
-  font-family: var(--font-title); font-size: 12px; font-weight: bold;
-  display: flex; align-items: center; overflow: hidden;
-}
-.marquee-bar marquee { width: 100%; }
-.blink { animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-
-/* ---------- Icone desktop ---------- */
-.desktop-icons {
-  position: fixed; left: 12px; top: 86px; z-index: 15;
-  display: flex; flex-direction: column; gap: 20px;
-}
-.dicon {
-  background: none; border: none; cursor: pointer; width: 76px;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  color: #fff; font-family: var(--font-ui); font-size: 11px;
-  text-shadow: 1px 1px 0 #000;
-}
-.dicon .glyph {
-  width: 38px; height: 38px; display: grid; place-items: center;
-  background: var(--win-face); color: var(--win-navy);
-  border: 2px outset var(--win-light); font-size: 19px; font-weight: bold;
-  font-family: var(--font-mono);
-}
-.dicon:hover .glyph { background: #d4d4d4; }
-.dicon:active .glyph { border-style: inset; }
-.dicon:focus-visible { outline: 1px dotted #fff; outline-offset: 2px; }
-.dicon span:last-child { text-decoration: underline; }
-
-/* ---------- Widget Spotify — pelle Winamp (logica intatta) ---------- */
-.spotify-widget {
-  position: fixed; left: 16px; bottom: 108px; z-index: 20;
-  display: flex; gap: 10px; align-items: center; text-align: left;
-  width: min(326px, calc(100vw - 24px));
-  background: #161616; border: 3px outset #8a8a8a;
-  padding: 9px 11px; color: #fff; cursor: pointer;
-  box-shadow: 5px 5px 0 #000;
-  font-family: var(--font-mono);
-}
-.spotify-widget:hover { border-color: #b5b5b5; }
-.spotify-widget:active { border-style: inset; }
-.spotify-widget:focus-visible { outline: 2px solid #ffff00; outline-offset: 2px; }
-.spotify-widget.is-live .sp-badge { background: #00c800; }
-
-.sp-art {
-  flex: none; width: 52px; height: 52px;
-  display: grid; place-items: center; overflow: hidden;
-  background: linear-gradient(135deg, hsl(145 70% 38%), hsl(215 70% 22%));
-  background-size: cover; background-position: center;
-  border: 2px inset #6a6a6a;
-}
-.sp-note { font-size: 23px; color: #fff; text-shadow: 2px 2px 0 #000; font-family: var(--font-mono); }
-
-.sp-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
-.sp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.sp-badge {
-  font-size: 9px; font-weight: bold; letter-spacing: 0.08em;
-  color: #000; background: var(--lcd); padding: 2px 6px;
-  border: 1px outset #d8ffd8;
-}
-.sp-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; }
-.sp-eq i { width: 3px; background: var(--lcd); height: 4px; }
-.sp-eq.playing i { animation: eq-bounce 0.7s steps(3) infinite; }
-.sp-eq.playing i:nth-child(2) { animation-delay: 0.15s; }
-.sp-eq.playing i:nth-child(3) { animation-delay: 0.3s; }
-.sp-eq.playing i:nth-child(4) { animation-delay: 0.45s; }
-.sp-eq.paused i { height: 3px; opacity: 0.45; }
-@keyframes eq-bounce { 0%, 100% { height: 3px; } 50% { height: 13px; } }
-
-.sp-title {
-  font-size: 14px; font-weight: bold; color: var(--lcd);
-  background: #000; border: 2px inset #4a4a4a; padding: 2px 6px; margin-top: 3px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 238px;
-}
-.sp-artist {
-  font-size: 11px; color: #9a9a9a; white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis; max-width: 238px;
-}
-.sp-track { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
-.sp-time { font-size: 11px; color: var(--lcd); min-width: 30px; }
-.sp-time:last-child { text-align: right; }
-.sp-bar { flex: 1; height: 8px; background: #000; border: 2px inset #4a4a4a; overflow: hidden; }
-.sp-progress { display: block; height: 100%; width: 0%; background: var(--lcd); transition: width 0.4s linear; }
-
-/* ---------- Bottoni Win98 (comandi) ---------- */
+/* ---------- Comandi: solo testo, come le voci di un indice ---------- */
 .chips {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 56px; z-index: 20;
-  display: flex; gap: 6px; max-width: calc(100vw - 20px);
-  overflow-x: auto; padding: 3px 2px; scrollbar-width: thin;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 52px; z-index: 20;
+  display: flex; gap: 26px; max-width: calc(100vw - 24px);
+  overflow-x: auto; padding: 4px 2px; scrollbar-width: none;
 }
+.chips::-webkit-scrollbar { display: none; }
 .chip {
-  flex: none; font-family: var(--font-ui); font-size: 12px; font-weight: bold;
-  color: #000; background: var(--win-face); border: 2px outset var(--win-light);
-  padding: 6px 12px; cursor: pointer;
+  flex: none; background: none; border: none; padding: 0; cursor: pointer;
+  font-family: var(--font); font-size: 13px; letter-spacing: 0.14em;
+  color: var(--dim);
 }
-.chip:hover { text-decoration: underline; color: var(--win-navy); }
-.chip:active, .chip:focus-visible { border-style: inset; text-decoration: none; }
-.chip-accent { background: var(--win-navy); color: #fff; }
-.chip-accent:hover { color: #ffff00; }
-.chip-spotify { color: #005800; }
-.chip-dim { color: #444; }
+.chip::before { content: "· "; color: var(--faint); }
+.chip:hover, .chip:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.chip-accent { color: var(--ink); }
+.chip-dim { color: var(--faint); }
 
-/* ---------- Striscia lavori in costruzione + Taskbar ---------- */
-.construction {
-  position: fixed; left: 0; right: 0; bottom: 36px; z-index: 19; height: 9px;
-  background: repeating-linear-gradient(45deg, #ffff00 0 12px, #000 12px 24px);
-  border-top: 2px solid #000;
+/* ---------- Basso: piedipagina in testo semplice ---------- */
+.foot {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 19;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 14px 24px; font-size: 11px; color: var(--faint); letter-spacing: 0.08em;
+  pointer-events: none;
 }
-.taskbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 36px;
-  background: var(--win-face); border-top: 2px solid var(--win-light);
-  display: flex; align-items: center; gap: 8px; padding: 3px 8px;
-  color: #000; font-family: var(--font-ui); font-size: 11px;
-}
-.start-btn {
-  font-weight: bold; font-style: italic; font-size: 12px;
-  background: var(--win-face); border: 2px outset var(--win-light);
-  padding: 4px 12px 4px 8px; cursor: pointer; color: #000; flex: none;
-}
-.start-btn:active { border-style: inset; }
-.task-btn {
-  background: #e8e8e8; border: 2px inset var(--win-dark);
-  padding: 4px 10px; font-weight: bold; cursor: pointer; color: #000;
-  font-family: var(--font-ui); font-size: 11px; flex: none;
-  max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.webring { margin: 0 auto; white-space: nowrap; color: #000; }
-.webring a { color: #0000ee; }
-.webring a:visited { color: #551a8b; }
-.hit-counter { display: inline-flex; gap: 1px; flex: none; align-items: center; }
-.hit-counter .lbl { font-size: 10px; margin-right: 4px; font-weight: bold; }
-.hit-counter span.dg {
-  background: #000; color: var(--lcd); font-family: var(--font-mono);
-  font-weight: bold; font-size: 12px; padding: 1px 3px; border: 1px inset #777;
-}
-.task-clock {
-  border: 2px inset var(--win-dark); padding: 4px 10px; flex: none;
-  font-family: var(--font-mono); font-weight: bold; background: var(--win-face);
-}
+.foot > * { pointer-events: auto; }
+.hit-counter .dg { color: var(--dim); }
+.foot-center { color: var(--faint); }
+.task-clock { color: var(--dim); font-family: var(--font); }
 
 /* ---------- Input mobile ---------- */
 #mobile-input {
   position: fixed; z-index: 35; left: 50%; transform: translateX(-50%);
-  bottom: 104px; width: min(420px, calc(100vw - 28px));
-  font-family: var(--font-mono); font-size: 16px; font-weight: bold;
-  color: var(--lcd); background: #000; border: 3px outset #9a9a9a;
+  bottom: 96px; width: min(420px, calc(100vw - 28px));
+  font-family: var(--font); font-size: 16px;
+  color: var(--ink); background: #000; border: 1px solid #3d3d3d;
   padding: 10px 12px; outline: none;
   opacity: 0; pointer-events: none;
 }
-#mobile-input:focus { opacity: 1; pointer-events: auto; }
-#mobile-input::placeholder { color: #008000; }
+#mobile-input:focus { opacity: 1; pointer-events: auto; border-color: #777; }
+#mobile-input::placeholder { color: var(--faint); }
 
 .noscript-box {
-  position: fixed; left: 16px; right: 16px; bottom: 56px; z-index: 60;
-  background: var(--win-face); color: #000; border: 3px outset var(--win-light);
-  padding: 16px 20px; max-width: 640px; margin: 0 auto; line-height: 1.55;
-  font-family: var(--font-ui); font-size: 13px;
+  position: fixed; left: 16px; right: 16px; bottom: 64px; z-index: 60;
+  border: 1px solid var(--line); background: #050505; color: var(--ink);
+  padding: 18px 22px; max-width: 600px; margin: 0 auto; line-height: 1.7;
+  font-family: var(--font); font-size: 13px;
 }
-.noscript-box a { color: #0000ee; }
-.noscript-box a:visited { color: #551a8b; }
-
-@media (max-width: 900px) {
-  .desktop-icons { display: none; }
-}
+.noscript-box a { color: var(--ink); }
 
 @media (max-width: 720px) {
   .hud-hint { display: none; }
-  .win-btn { display: none; }
   .brand-text small { display: none; }
-  .webring { display: none; }
-  .hit-counter .lbl { display: none; }
-  .task-btn { max-width: 120px; }
-  .spotify-widget { bottom: auto; top: 72px; left: 12px; width: min(300px, calc(100vw - 24px)); }
-  .sp-art { width: 44px; height: 44px; }
-  .chips { bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
-  #mobile-input { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  .hud-top { padding: 16px 18px; }
+  .foot { padding: 12px 18px; }
+  .foot-center { display: none; }
+  .chips { gap: 20px; bottom: calc(46px + env(safe-area-inset-bottom, 0px)); }
+  #mobile-input { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body { animation: none; }
-  .sp-eq.playing i, .blink { animation: none; }
+  .grain { animation: none; }
 }

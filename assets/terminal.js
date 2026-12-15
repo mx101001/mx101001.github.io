@@ -1,9 +1,7 @@
 import { parse, complete, COMMANDS, ALIASES } from './terminal-core.mjs';
-import { spotifyLine, progressBar } from './spotify.js';
-import { formatMs } from './terminal-core.mjs';
 
 export const THEMES = {
-  mint:    { bg: '#000000', bar: '#000080', text: '#00ff00', dim: '#00aa00', accent: '#00ff00', prompt: '#00ff00', warn: '#ffff00', err: '#ff5555', link: '#00ffff', cursor: '#00ff00' },
+  mono:    { bg: '#050505', bar: '#111111', text: '#e6e6e6', dim: '#8a8a8a', accent: '#ffffff', prompt: '#ffffff', warn: '#d8d8d8', err: '#ff6b6b', link: '#cfcfcf', cursor: '#e6e6e6' },
   amber:   { bg: '#140d05', bar: '#241708', text: '#ffe3b3', dim: '#a37f4f', accent: '#ffb224', prompt: '#ffb224', warn: '#ffe08a', err: '#ff8a7a', link: '#ffd166', cursor: '#ffb224' },
   dracula: { bg: '#16121f', bar: '#211a33', text: '#f8f8f2', dim: '#9a8fc0', accent: '#bd93f9', prompt: '#50fa7b', warn: '#f1fa8c', err: '#ff5555', link: '#8be9fd', cursor: '#bd93f9' },
   ice:     { bg: '#0a1220', bar: '#122136', text: '#d7e9ff', dim: '#7593b8', accent: '#6ecbff', prompt: '#6ecbff', warn: '#ffd166', err: '#ff7a9e', link: '#a5f3fc', cursor: '#6ecbff' },
@@ -65,7 +63,6 @@ FILES['readme.md'] = [
   ['digita sulla tastiera (o tocca i comandi sotto).', 'text'],
   ['', 'text'],
   ['Alias alla Linux: ls, cat, cd, neofetch, sudo…', 'dim'],
-  ['Spotify in basso a sinistra mostra cosa sto ascoltando.', 'dim'],
 ];
 
 const ASCII_PC = [
@@ -100,13 +97,13 @@ function wrapSegments(segments, maxChars) {
 }
 
 export class Terminal {
-  constructor({ spotify, open, onTheme, onCamera, onStatus } = {}) {
+  constructor({ open, onTheme, onCamera, onStatus } = {}) {
     this.canvas = document.createElement('canvas');
     this.canvas.width = 1024; this.canvas.height = 640;
     this.ctx = this.canvas.getContext('2d');
-    this.spotify = spotify; this.open = open || ((u) => window.open(u, '_blank', 'noopener'));
+    this.open = open || ((u) => window.open(u, '_blank', 'noopener'));
     this.onTheme = onTheme; this.onCamera = onCamera; this.onStatus = onStatus;
-    this.theme = THEMES.mint;
+    this.theme = THEMES.mono;
     this.lines = [];
     this.input = ''; this.cursor = 0;
     this.history = []; this.histIdx = -1;
@@ -117,13 +114,11 @@ export class Terminal {
   }
 
   boot() {
-    this.print([['mx101001@github', 'prompt'], [':', 'dim'], ['~', 'accent'], ['  —  portfolio_terminale v2.0', 'dim']]);
-    this.print([['Ultimo accesso: ' + new Date().toLocaleString('it-IT'), 'dim']]);
-    this.print([['Digita ', 'text'], ['help', 'accent'], [' e premi Invio. Oppure tocca un comando sotto lo schermo.', 'text']]);
-    this.print([['Suggerimento: ', 'dim'], ['ls', 'accent'], [' · ', 'dim'], ['neofetch', 'accent'], [' · ', 'dim'], ['spotify', 'accent'], [' · ', 'dim'], ['sudo make-me-a-sandwich', 'warn']]);
+    this.print([['mx101001@github', 'prompt'], [':~', 'dim']]);
+    this.print([['ultimo accesso: ' + new Date().toLocaleString('it-IT'), 'dim']]);
+    this.print([[`help`, 'accent'], [' per l\'elenco dei comandi.', 'text']]);
+    this.print([['ls · projects · neofetch', 'dim']]);
     this.print([['─'.repeat(56), 'dim']]);
-    const s = this.spotify && this.spotify.getState();
-    if (s) this.print([[spotifyLine(s), 'link']]);
     this.print([['', 'text']]);
   }
 
@@ -167,15 +162,14 @@ export class Terminal {
           ['projects', 'i miei progetti (alias: portfolio)'],
           ['open <life|ekos|github|email>', 'apre link nel browser'],
           ['skills', 'competenze e stack (alias: stack)'],
-          ['spotify', 'cosa sto ascoltando ora (alias: np, music)'],
           ['neofetch', 'scheda sistema + brano in ascolto (alias: sysinfo)'],
           ['contact', 'come raggiungermi (alias: mail)'],
           ['github', 'profilo GitHub (alias: gh)'],
-          ['theme <mint|amber|dracula|ice>', 'cambia colore del terminale'],
+          ['theme <mono|amber|dracula|ice>', 'cambia tema'],
           ['rotate', 'muove la camera 3D'], ['clear', 'svuota lo schermo (alias: cls)'],
           ['alias', 'elenco degli alias'], ['history', 'cronologia comandi'],
           ['date', 'data e ora'], ['echo <testo>', 'ripete il testo'], ['uname', 'info sistema'],
-          ['exit', 'esce (spoiler: non puoi)'],
+          ['exit', 'chiude la sessione'],
         ];
         for (const [c, d] of rows) this.print([['  ' + c.padEnd(24), 'accent'], [d, 'text']]);
         break;
@@ -222,7 +216,6 @@ export class Terminal {
         if (PROJECTS[target]) { this.println(`Apro ${PROJECTS[target].title} su GitHub…`, 'link'); this.open(PROJECTS[target].url); }
         else if (target === 'github' || target === 'gh') { this.println('Apro github.com/mx101001…', 'link'); this.open(GITHUB); }
         else if (target === 'email' || target === 'mail') { this.println('Scrivo a dario.mongardini@gmail.com…', 'link'); window.location.href = 'mailto:dario.mongardini@gmail.com'; }
-        else if (target === 'spotify') this.execute({ name: 'spotify', args: [], typed: 'spotify' });
         else this.println(`open: bersaglio sconosciuto '${args[0] || ''}' — prova: open life | open ekos | open github`, 'err');
         break;
       }
@@ -236,21 +229,7 @@ export class Terminal {
         this.open(GITHUB);
         this.println('Apro github.com/mx101001 nel browser…', 'link');
         break;
-      case 'spotify': {
-        const s = this.spotify ? this.spotify.getState() : null;
-        if (!s) { this.println('Spotify non collegato.', 'err'); break; }
-        if (s.mode === 'demo') this.print([['Modalita DEMO — collegati con il Worker per il brano reale. ', 'warn'], ['(guida: spotify-worker/README.md)', 'dim']]);
-        if (!s.title) this.println(s.isPlaying ? 'Spotify: qualcosa sta suonando…' : 'Ora non sto ascoltando nulla. Premi ▶ su Spotify e riprova tra qualche secondo.', 'text');
-        else {
-          this.print([['♪ ', 'accent'], [s.title, 'text'], [' — ', 'dim'], [s.artist || '?', 'text']]);
-          this.print([['  album: ', 'dim'], [s.album || '?', 'text'], [`   ${formatMs(s.progressMs)} / ${formatMs(s.durationMs)}`, 'dim']]);
-          this.print([['  ' + progressBar(s.progressMs, s.durationMs, 24), 'accent']]);
-          if (s.url) this.print([['  open.spotify.com ↗ (clicca il widget in basso a sinistra)', 'link']]);
-        }
-        break;
-      }
       case 'neofetch': {
-        const s = this.spotify ? this.spotify.getState() : null;
         const colA = 'accent', colT = 'text', colD = 'dim';
         const info = [
           ['visitor@mx101001', colA], ['─'.repeat(18), colD],
@@ -258,7 +237,7 @@ export class Terminal {
           ['Host:      PC procedurale (Three.js)', colT],
           ['Shell:     zsh-like, alias Linux', colT],
           ['Progetti:  2 (life · ekos)', colT],
-          ['Musica:    ' + (s && s.title ? ('♪ ' + s.title + ' — ' + (s.artist || '')).slice(0, 34) : 'niente in riproduzione'), colD],
+          ['Comandi:   ' + COMMANDS.length, colD],
         ];
         const w = Math.max(...ASCII_PC.map((l) => l.length), 34);
         ASCII_PC.forEach((line, i) => {
@@ -288,20 +267,16 @@ export class Terminal {
         if (!this.history.length) this.println('(cronologia vuota)');
         this.history.forEach((h, i) => this.print([[String(i + 1).padStart(4), 'dim'], ['  ' + h, 'text']]));
         break;
-      case 'version': this.println('portfolio_terminale 2.0 — Three.js + CanvasTexture, nessun build step'); break;
-      case 'sudo': {
-        const rest = args.join(' ');
-        if (/sandwich|panino/i.test(rest)) this.println('Ok: 🥪 consegnato. (sudo ti ha voluto bene)', 'accent');
-        else if (!rest) this.println('[sudo] password per visitor: •••••••• — permessi concessi, ma non abusarne.', 'warn');
-        else this.println(`[sudo] eseguito: ${rest} (a tuo rischio e pericolo)`, 'warn');
+      case 'version': this.println('terminale 3d — three.js, canvas texture'); break;
+      case 'sudo':
+        this.println('[sudo] visitor@mx101001: permission denied', 'err');
         break;
-      }
       case 'exit':
-        this.print([['logout', 'text'], ['', 'text'], ['…scherzavo. Da questo terminale non si esce: chiudi la scheda. 😉', 'warn']]);
+        this.println('logout', 'dim');
         break;
       default:
         this.println(`zsh: comando non trovato: ${typed}`, 'err');
-        this.print([['Prova ', 'dim'], ['help', 'accent'], [' oppure ', 'dim'], ['ls', 'accent'], ['. (Tab completa per te.)', 'dim']]);
+        this.print([['prova ', 'dim'], ['help', 'accent'], [' oppure ', 'dim'], ['ls', 'accent'], ['.', 'dim']]);
     }
     this.dirty = true;
   }
@@ -362,22 +337,11 @@ export class Terminal {
     const W = canvas.width, H = canvas.height;
     ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = T.bar; ctx.fillRect(0, 0, W, 46);
-    ctx.font = '700 19px "Courier New", monospace';
+    ctx.font = '700 19px "Courier Prime", monospace';
     ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle';
-    ctx.fillText('visitor@mx101001: ' + this.cwd + ' — terminal3d.exe', 16, 24);
+    ctx.fillText('visitor@mx101001: ' + this.cwd, 16, 24);
     const clock = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    ctx.textAlign = 'right'; ctx.fillText(clock, W - 112, 24); ctx.textAlign = 'left';
-    ['_', '□', '×'].forEach((g, i) => {
-      const bx = W - 92 + i * 28, by = 9;
-      ctx.fillStyle = '#c0c0c0'; ctx.fillRect(bx, by, 24, 24);
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.strokeRect(bx + 1, by + 1, 22, 22);
-      ctx.fillStyle = '#000000'; ctx.textAlign = 'center';
-      ctx.font = '700 17px "Courier New", monospace';
-      ctx.fillText(g, bx + 12, by + 13);
-      ctx.textAlign = 'left';
-    });
-    ctx.font = '700 19px "Courier New", monospace';
+    ctx.textAlign = 'right'; ctx.fillText(clock, W - 16, 24); ctx.textAlign = 'left';
 
     const maxChars = 72, lh = 27, top = 66;
     const wrapped = [];
@@ -385,12 +349,12 @@ export class Terminal {
     const maxLines = Math.floor((H - top - lh - 12) / lh);
     const visible = wrapped.slice(-maxLines);
     const colorOf = (c) => T[c] || T.text;
-    ctx.font = '400 20px "Courier New", monospace';
+    ctx.font = '400 20px "Courier Prime", monospace';
     visible.forEach((row, i) => {
       let x = 28; const y = top + i * lh + 12;
       for (const seg of row) {
         ctx.fillStyle = colorOf(seg.c);
-        ctx.font = (seg.c === 'accent' || seg.c === 'prompt' ? '700 ' : '400 ') + '20px "Courier New", monospace';
+        ctx.font = (seg.c === 'accent' || seg.c === 'prompt' ? '700 ' : '400 ') + '20px "Courier Prime", monospace';
         ctx.fillText(seg.t, x, y);
         x += ctx.measureText(seg.t).width;
       }
@@ -398,10 +362,10 @@ export class Terminal {
 
     const py = H - 38;
     const prompt = this.promptText();
-    ctx.font = '700 20px "Courier New", monospace';
+    ctx.font = '700 20px "Courier Prime", monospace';
     ctx.fillStyle = T.prompt; ctx.fillText(prompt, 28, py);
     const px = 28 + ctx.measureText(prompt).width;
-    ctx.fillStyle = T.text; ctx.font = '400 20px "Courier New", monospace';
+    ctx.fillStyle = T.text; ctx.font = '400 20px "Courier Prime", monospace';
     const before = this.input.slice(0, this.cursor);
     const after = this.input.slice(this.cursor);
     ctx.fillText(before, px, py);

@@ -37,24 +37,24 @@ export function createScene(container, screenCanvas) {
   camera.lookAt(0, 0.55, 0);
 
   scene.add(new THREE.AmbientLight(0x8899aa, 0.85));
-  const key = new THREE.DirectionalLight(0xdfeaff, 2.2);
+  const key = new THREE.DirectionalLight(0xdfeaff, 1.6);
   key.position.set(4, 6, 5); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   scene.add(key);
-  const screenGlow = new THREE.PointLight(0x5ef2a0, 12, 7, 1.8);
+  const screenGlow = new THREE.PointLight(0xd8dee2, 7, 7, 1.8);
   screenGlow.position.set(0, 1.3, 1.9);
   scene.add(screenGlow);
 
   const desk = new THREE.Mesh(
     new THREE.PlaneGeometry(60, 40),
-    new THREE.MeshStandardMaterial({ color: 0x0a0f11, roughness: 0.9, metalness: 0.1 })
+    new THREE.MeshStandardMaterial({ color: 0x030303, roughness: 0.9, metalness: 0.1 })
   );
   desk.rotation.x = -Math.PI / 2; desk.position.y = -0.62; desk.receiveShadow = true;
   scene.add(desk);
 
-  const grid = new THREE.GridHelper(26, 52, 0x1e4d3a, 0x12241c);
+  const grid = new THREE.GridHelper(26, 52, 0x333333, 0x161616);
   grid.position.y = -0.61;
-  grid.material.transparent = true; grid.material.opacity = 0.5;
+  grid.material.transparent = true; grid.material.opacity = 0.32;
   scene.add(grid);
 
   const alu = new THREE.MeshStandardMaterial({ color: 0x2a3138, roughness: 0.42, metalness: 0.82 });
@@ -98,7 +98,7 @@ export function createScene(container, screenCanvas) {
 
   const backLogo = new THREE.Mesh(
     new THREE.CircleGeometry(0.26, 32),
-    new THREE.MeshBasicMaterial({ color: 0x5ef2a0, transparent: true, opacity: 0.85 })
+    new THREE.MeshBasicMaterial({ color: 0xcccccc, transparent: true, opacity: 0.8 })
   );
   backLogo.position.set(0, 0, -0.055); backLogo.rotation.y = Math.PI;
   lid.add(backLogo);
@@ -115,7 +115,7 @@ export function createScene(container, screenCanvas) {
     pos[i * 3 + 2] = -Math.random() * 9 - 1;
   }
   pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x5ef2a0, size: 0.035, transparent: true, opacity: 0.55 }));
+  const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x9a9a9a, size: 0.03, transparent: true, opacity: 0.32 }));
   scene.add(particles);
 
   let tx = 0, ty = 0, bump = 0;
@@ -140,7 +140,7 @@ export function createScene(container, screenCanvas) {
     pc.rotation.x += ((-ty * 0.1) - pc.rotation.x) * 0.06;
     pc.position.y = 0.05 + Math.sin(t * 0.9) * 0.035;
     particles.rotation.y = t * 0.012;
-    screenGlow.intensity = 11 + Math.sin(t * 2.3) * 1.6;
+    screenGlow.intensity = 7 + Math.sin(t * 2.3) * 0.9;
     tex.needsUpdate = true;
     renderer.render(scene, camera);
   });

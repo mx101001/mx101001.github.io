@@ -25,17 +25,15 @@ must_exist = [
     "assets/terminal.js",
     "assets/terminal-core.mjs",
     "assets/scene3d.js",
-    "assets/spotify.js",
-    "assets/spotify-config.js",
     "assets/app.js",
-    "spotify-worker/worker.js",
 ]
 for path in must_exist:
     if not (root / path).exists():
         failures.append(f"File atteso mancante: {path}")
 
 must_not_exist = ["posts", "categories", "tags", "series", "css", "images",
-                  "assets/portfolio.js", "assets/portfolio.css"]
+                  "assets/portfolio.js", "assets/portfolio.css",
+                  "assets/spotify.js", "assets/spotify-config.js", "spotify-worker"]
 for path in must_not_exist:
     if (root / path).exists():
         failures.append(f"Residuo del vecchio sito ancora presente: {path}")

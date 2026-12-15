@@ -3,97 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000080">
-<title>~*~ Dario Mongardini's K00L TERMINAL PLACE ~*~</title>
-<meta name="description" content="Il portfolio di Dario Mongardini in un terminale 3D. Digita help, ls, projects, spotify. Sviluppo web, C e automi cellulari.">
-<meta property="og:title" content="Dario Mongardini — Portfolio in un terminale 3D">
-<meta property="og:description" content="Un PC al centro, un terminale sullo schermo. Digita help per iniziare.">
+<meta name="theme-color" content="#000000">
+<title>Dario Mongardini</title>
+<meta name="description" content="Portfolio di Dario Mongardini: progetti, competenze e contatti, esplorabili da un terminale in una scena 3D.">
+<meta property="og:title" content="Dario Mongardini">
+<meta property="og:description" content="Progetti, competenze e contatti esplorabili da un terminale 3D.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mx101001.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/terminal.css">
-<script src="assets/spotify-config.js"></script>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
 </script>
 <script type="module" src="assets/app.js"></script>
 </head>
 <body>
-<a class="skip" href="#comandi">Vai ai comandi rapidi</a>
+<a class="skip" href="#comandi">comandi</a>
 
 <div id="scene" aria-hidden="true"></div>
 <div id="fallback-screen"></div>
 <div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 
 <header class="hud hud-top">
   <a class="brand" href="#" aria-label="Dario Mongardini">
     <span class="brand-mark" aria-hidden="true">&gt;_</span>
-    <span class="brand-text"><strong>Dario Mongardini — terminal3d.exe</strong><small>portfolio in un terminale (best viewed at 1024x768)</small></span>
+    <span class="brand-text"><strong>dario mongardini</strong><small>portfolio</small></span>
   </a>
   <div class="hud-top-right">
-    <span class="hud-hint">digita sulla tastiera · <code>help</code></span>
-    <button type="button" class="win-btn" data-cmd="clear" title="Minimizza (clear)" aria-label="Minimizza: svuota il terminale">_</button>
-    <button type="button" class="win-btn" data-cmd="neofetch" title="Ingrandisci (neofetch)" aria-label="Ingrandisci: neofetch">□</button>
-    <button type="button" class="win-btn" data-cmd="exit" title="Chiudi (exit)" aria-label="Chiudi: prova exit">×</button>
-    <a class="top-link" href="https://github.com/mx101001" target="_blank" rel="noopener">GitHub ↗</a>
+    <span class="hud-hint">type <code>help</code></span>
+    <a class="top-link" href="https://github.com/mx101001" target="_blank" rel="noopener">github</a>
   </div>
 </header>
 
-<div class="marquee-bar" aria-hidden="true">
-  <marquee scrollamount="5">+++ WELCOME 2 MY SITE +++ DIGITA &quot;help&quot; NEL TERMINALE +++ SIGN MY GUESTBOOK (comando: contact) +++ NOW WITH 300% MORE 3D +++ UNDER CONSTRUCTION SINCE FOREVER +++ NO RIGHT-CLICK SCRIPT KIDDIES +++</marquee>
-</div>
-
-<nav class="desktop-icons" aria-label="Collegamenti rapidi">
-  <button type="button" class="dicon" data-cmd="about"><span class="glyph">&gt;_</span><span>My Portfolio</span></button>
-  <button type="button" class="dicon" data-cmd="projects"><span class="glyph">▣</span><span>Projects</span></button>
-  <button type="button" class="dicon" data-cmd="clear"><span class="glyph">♻</span><span>Recycle Bin</span></button>
-  <button type="button" class="dicon" data-cmd="contact"><span class="glyph">✉</span><span>Guestbook</span></button>
-</nav>
-
-<button id="spotify-widget" class="spotify-widget" type="button" title="Mostra su Spotify / dettaglio nel terminale">
-  <span id="sp-art" class="sp-art" aria-hidden="true"><span class="sp-note">♪</span></span>
-  <span class="sp-body">
-    <span class="sp-row"><span id="sp-badge" class="sp-badge">SPOTIFY · DEMO</span><span id="sp-eq" class="sp-eq paused" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
-    <span id="sp-title" class="sp-title">Avvio…</span>
-    <span id="sp-artist" class="sp-artist">—</span>
-    <span class="sp-track"><span id="sp-cur" class="sp-time">0:00</span><span class="sp-bar"><span id="sp-progress" class="sp-progress"></span></span><span id="sp-dur" class="sp-time">0:00</span></span>
-  </span>
-</button>
-
-<nav id="comandi" class="chips" aria-label="Comandi rapidi del terminale">
+<nav id="comandi" class="chips" aria-label="Comandi rapidi">
   <button type="button" data-cmd="help" class="chip chip-accent">help</button>
   <button type="button" data-cmd="about" class="chip">about</button>
   <button type="button" data-cmd="projects" class="chip">projects</button>
   <button type="button" data-cmd="skills" class="chip">skills</button>
-  <button type="button" data-cmd="spotify" class="chip chip-spotify">♪ spotify</button>
   <button type="button" data-cmd="neofetch" class="chip">neofetch</button>
   <button type="button" data-cmd="contact" class="chip">contact</button>
   <button type="button" data-cmd="clear" class="chip chip-dim">clear</button>
 </nav>
 
-<div class="construction" aria-hidden="true"></div>
-<footer class="taskbar">
-  <button type="button" class="start-btn" data-cmd="help">▣ Start</button>
-  <button type="button" class="task-btn" data-cmd="neofetch">terminal3d.exe</button>
-  <span class="webring">« <a href="https://github.com/mx101001" target="_blank" rel="noopener">prev</a> | <a href="mailto:dario.mongardini@gmail.com">guestbook</a> | <a href="https://github.com/mx101001" target="_blank" rel="noopener">random</a> | <a href="https://mx101001.github.io/" >next</a> »</span>
-  <span class="hit-counter" id="hit-counter" title="Visitatori"><span class="lbl">VISITORS:</span></span>
+<footer class="foot">
+  <span class="hit-counter" id="hit-counter" title="visite"><span class="lbl">visits&nbsp;</span></span>
+  <span class="foot-center">© 2026 dario mongardini</span>
   <span class="task-clock" id="task-clock">--:--</span>
 </footer>
 
-<label class="sr-only" for="mobile-input">Scrivi un comando del terminale</label>
+<label class="sr-only" for="mobile-input">Comando del terminale</label>
 <input id="mobile-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-  placeholder="scrivi un comando… (es. help)" aria-label="Input del terminale 3D">
+  placeholder="help" aria-label="Input del terminale">
 <p id="sr-status" class="sr-only" aria-live="polite"></p>
 
 <noscript>
   <div class="noscript-box">
-    <p><strong>~*~ DARIO MONGARDINI ~*~</strong></p>
-    <p>Costruisco interfacce web e sperimento con il codice, da React agli automi cellulari in C.</p>
+    <p>dario mongardini — portfolio</p>
     <p>Progetti: <a href="https://github.com/mx101001/ioccc-glider-cannon">Game of Life in C</a> ·
       <a href="https://github.com/mx101001/ekos-style-landing">EKOS landing</a></p>
     <p>Contatti: <a href="mailto:dario.mongardini@gmail.com">dario.mongardini@gmail.com</a> ·
       <a href="https://github.com/mx101001">GitHub</a></p>
-    <p>Attiva JavaScript per usare il terminale 3D. (Ehi, siamo nel 2016: aggiorna sto browser.)</p>
+    <p>JavaScript necessario per il terminale 3D.</p>
   </div>
 </noscript>
 </body>

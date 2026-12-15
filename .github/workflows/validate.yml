@@ -16,7 +16,7 @@ jobs:
       - run: node --test scripts/terminal.test.mjs
       - name: Syntax-check browser modules (as .mjs)
         run: |
-          for f in assets/*.js assets/*.mjs spotify-worker/worker.js spotify-worker/get-refresh-token.mjs; do
+          for f in assets/*.js assets/*.mjs; do
             cp "$f" /tmp/check.mjs && node --check /tmp/check.mjs || { echo "SYNTAX FAIL: $f"; exit 1; }
           done
       - run: python3 scripts/check_site.py

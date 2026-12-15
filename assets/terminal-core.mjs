@@ -1,6 +1,5 @@
 export const ALIASES = {
   ll: 'ls', dir: 'ls', portfolio: 'projects', progetti: 'projects', project: 'projects',
-  np: 'spotify', nowplaying: 'spotify', 'NowPlaying': 'spotify', music: 'spotify', musica: 'spotify',
   chi: 'about', aboutme: 'about', 'chi-sono': 'about',
   skill: 'skills', stack: 'skills', knowledge: 'skills', conoscenze: 'skills',
   mail: 'contact', email: 'contact', contatti: 'contact', contatto: 'contact',
@@ -13,7 +12,7 @@ export const ALIASES = {
 
 export const COMMANDS = [
   'help', 'about', 'whoami', 'ls', 'cd', 'cat', 'projects', 'open', 'skills',
-  'contact', 'github', 'spotify', 'neofetch', 'echo', 'date', 'uname',
+  'contact', 'github', 'neofetch', 'echo', 'date', 'uname',
   'theme', 'clear', 'history', 'alias', 'version', 'sudo', 'exit',
 ];
 
