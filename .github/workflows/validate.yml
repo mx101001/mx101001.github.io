@@ -13,6 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/life.test.mjs
-      - run: node --check assets/portfolio.js
+      - run: node --test scripts/terminal.test.mjs
+      - name: Syntax-check browser modules (as .mjs)
+        run: |
+          for f in assets/*.js assets/*.mjs spotify-worker/worker.js spotify-worker/get-refresh-token.mjs; do
+            cp "$f" /tmp/check.mjs && node --check /tmp/check.mjs || { echo "SYNTAX FAIL: $f"; exit 1; }
+          done
       - run: python3 scripts/check_site.py

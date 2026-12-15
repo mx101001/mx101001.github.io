@@ -1,0 +1,8 @@
+name = "spotify-now-playing"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# I segreti NON vanno qui. Vanno nei secret del Worker:
+#   wrangler secret put SPOTIFY_CLIENT_ID
+#   wrangler secret put SPOTIFY_CLIENT_SECRET
+#   wrangler secret put SPOTIFY_REFRESH_TOKEN

@@ -1,32 +1,56 @@
-# Dario Mongardini — Developer portfolio
+# Dario Mongardini — Portfolio in un terminale 3D
 
 Live: https://mx101001.github.io/
 
-Static HTML, CSS and JavaScript. No build tool or frontend dependencies. The existing GitHub Pages source (`main`, repository root) publishes the portfolio. The validation workflow checks the automaton logic and local links.
+Un PC 3D al centro della pagina (Three.js, laptop costruito in codice, nessuno
+scarico di modelli). Lo schermo è un terminale reale (`CanvasTexture`): digiti
+sulla tastiera e il suo display risponde. Sotto, un widget Spotify mostra cosa
+sto ascoltando.
 
-## Local use
+## Comandi (alias Linux)
 
-Run `python3 -m http.server 8000`, then open http://localhost:8000. ES modules need HTTP; do not open the HTML via file://.
+| Comando | Cosa fa | Alias |
+|---|---|---|
+| `help` | elenco comandi | `man`, `?` |
+| `about` / `cat about.txt` | chi sono | `whoami`, `chi` |
+| `ls` / `cd projects` | file e cartelle | `ll`, `dir` |
+| `projects` | i miei lavori | `portfolio` |
+| `open life` / `open ekos` | apre il repo | `open github`, `open email` |
+| `skills` | stack e competenze | `stack` |
+| `spotify` | brano in ascolto | `np`, `music` |
+| `neofetch` | scheda sistema + musica | `sysinfo` |
+| `theme dracula` | mint/amber/dracula/ice | |
+| `clear`, `history`, `alias`, `sudo …` | classici | `cls` |
 
-Run `node --test scripts/life.test.mjs` and `python3 scripts/check_site.py` for checks.
+↑/↓ = cronologia, Tab = completion, Ctrl+L = clear, Ctrl+C = annulla.
+Su mobile: tocca lo schermo o usa i pulsanti comando (chip) sotto il PC.
 
-## Content provenance
+## Struttura
 
-Editorial snapshot: 6 June – 6 September 2026, public repositories visible on mx101001. Repository search for pushes in the period returned `ioccc-glider-cannon` and `ekos-style-landing`. Their default-branch histories contained 2 and 17 commits in the interval respectively. The EKOS history contains bot-authored/co-authored commits; these are not presented as 17 manually written contributions. Older repositories are not presented as recent work. No private organization work was available in this connection.
+- `index.html` — shell della pagina (HUD + widget Spotify + chips)
+- `assets/scene3d.js` — scena Three.js: laptop procedurale, scrivania, particelle
+- `assets/terminal.js` — il terminale disegnato su canvas + comandi portfolio
+- `assets/terminal-core.mjs` — logica pura: alias, parser, completion (testata)
+- `assets/spotify.js` — player: DEMO locale o polling reale via endpoint
+- `assets/spotify-config.js` — **qui** incolli l'URL del Worker (vuoto = demo)
+- `assets/app.js` — colla: tastiera, HUD, fallback 2D se WebGL manca
+- `spotify-worker/` — Worker Cloudflare + guida passo-passo per Spotify vero
 
-- C project: `mx101001/ioccc-glider-cannon`, commit `1b13da396fd45e4bb05caefdf391ac389c90cb19`, readable implementation, Makefile and README.
-- EKOS: `mx101001/ekos-style-landing`, route `src/routes/index.tsx`, commits `e25506711eb7c6f32480493c689d52acba35a17a`, `84228ce927f99be69f02fd986c040b3d080be1cb`, `f5e31507553e3a3f576e9b3467a27c1b37fb988b`.
-- The WordPress conversion is a recorded request, not claimed as a completed theme.
-- Repository validation targets are described as existing code; this portfolio does not claim an independent audit or a successful IOCCC submission.
+## Spotify vero in 10 minuti
 
-## Interaction
+Segui `spotify-worker/README.md`: app su developer.spotify.com → refresh token
+in locale (`get-refresh-token.mjs`) → segreti + deploy su Cloudflare Worker →
+incolla l'URL in `assets/spotify-config.js`. I segreti non finiscono mai su
+GitHub Pages (sito statico e pubblico): vivono solo nel Worker.
 
-The browser Game of Life is a new JavaScript implementation of Conway B3/S23, seeded with the standard Gosper glider gun. It is not a compiled reproduction of the C source. It uses an 80×40 torus, while the original uses 80×24. The simulation runs when visible unless reduced motion is preferred. Mouse/touch drawing, keyboard editing, stepping, speed, reset, clear and three seed patterns are supported. A survival challenge evaluates the user’s pattern after 30 generations. Animation pauses when the tab or playground is hidden, or a project dialog is open.
+## Sviluppo locale
 
-The EKOS demo is a clearly labelled reinterpretation with desktop/tablet/mobile width presets and a continuous resize slider. Project dialogs pair the demos with source excerpts and repository evidence. Workflow tabs support keyboard navigation; the fixed navigation dock tracks the current section. Contact actions include an email link and clipboard copying with a failure fallback.
+```bash
+python3 -m http.server 8000   # poi apri http://localhost:8000
+node --test scripts/terminal.test.mjs
+python3 scripts/check_site.py
+```
 
-## Editing
-
-Content: `index.html`. Style: `assets/portfolio.css`. Interaction: `assets/portfolio.js`. Automaton: `assets/life-engine.mjs`. Project details: `assets/project-data.mjs`. Update the snapshot date when reviewing newer work. Fonts use Google Fonts with local system fallbacks; no analytics or cookies are included.
-
-The original blog routes are preserved. The new portfolio replaces the root homepage without rewriting Git history.
+Nessun build step, nessuna dipendenza da installare: Three.js arriva da CDN
+(ES module con importmap). Se la CDN o WebGL non sono disponibili, la pagina
+mostra automaticamente lo stesso terminale in 2D dentro una cornice.

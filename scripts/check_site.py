@@ -1,25 +1,46 @@
-from html.parser import HTMLParser
+#!/usr/bin/env python3
+"""Controlli base sul sito statico: file referenziati esistenti, niente residui vecchi."""
+import re
+import sys
 from pathlib import Path
-from urllib.parse import urlparse
-root = Path(__file__).resolve().parents[1]
-class Page(HTMLParser):
-    def __init__(self):
-        super().__init__(); self.ids=set(); self.refs=[]; self.targets=[]
-    def handle_starttag(self, tag, attrs):
-        attrs=dict(attrs)
-        if 'id' in attrs:
-            assert attrs['id'] not in self.ids, f"Duplicate id: {attrs['id']}"
-            self.ids.add(attrs['id'])
-        for key in ['aria-controls','aria-labelledby','aria-describedby']:
-            if key in attrs: self.targets.extend(attrs[key].split())
-        for key in ['src','href']:
-            if key in attrs: self.refs.append(attrs[key])
-p=Page(); p.feed((root/'index.html').read_text())
-for ref in p.refs:
-    u=urlparse(ref)
-    if u.scheme or u.netloc: continue
-    if u.path: assert (root/u.path).is_file(), f'Missing asset: {ref}'
-    elif u.fragment: assert u.fragment in p.ids, f'Missing anchor: {ref}'
-for target in p.targets:
-    assert target in p.ids, f'Missing accessibility target: {target}'
-print('PASS: local links, assets, unique anchors and accessibility references')
+
+root = Path(__file__).resolve().parent.parent
+failures = []
+
+index = root / "index.html"
+if not index.exists():
+    sys.exit("index.html mancante")
+
+html = index.read_text(encoding="utf-8")
+refs = re.findall(r'(?:src|href)="([^"]+)"', html)
+for ref in refs:
+    if ref.startswith(("http://", "https://", "mailto:", "#", "data:")):
+        continue
+    target = (root / ref.split("?")[0]).resolve()
+    if not target.exists():
+        failures.append(f"Riferimento rotto in index.html: {ref}")
+
+must_exist = [
+    "assets/terminal.css",
+    "assets/terminal.js",
+    "assets/terminal-core.mjs",
+    "assets/scene3d.js",
+    "assets/spotify.js",
+    "assets/spotify-config.js",
+    "assets/app.js",
+    "spotify-worker/worker.js",
+]
+for path in must_exist:
+    if not (root / path).exists():
+        failures.append(f"File atteso mancante: {path}")
+
+must_not_exist = ["posts", "categories", "tags", "series", "css", "images",
+                  "assets/portfolio.js", "assets/portfolio.css"]
+for path in must_not_exist:
+    if (root / path).exists():
+        failures.append(f"Residuo del vecchio sito ancora presente: {path}")
+
+if failures:
+    print("\n".join("✗ " + f for f in failures))
+    sys.exit(1)
+print("OK: riferimenti locali validi, nessun residuo del vecchio sito.")
