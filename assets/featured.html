@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0a0d">
+  <title>ma backtester — interactive preview</title>
+  <meta name="description" content="Interactive moving-average crossover backtest preview with synthetic prices, trading costs, drawdown and walk-forward validation.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0d;
+      --panel: #0e0e13;
+      --fg: #f2f0e9;
+      --dim: #c7c4ba;
+      --muted: #8c8a82;
+      --line: rgba(242, 240, 233, 0.13);
+      --line-strong: rgba(242, 240, 233, 0.26);
+      --accent: #5b6cff;
+      --negative: #ff8b78;
+      --display: "Syne", "Arial Black", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", "Courier New", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .bench {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: min(100%, 1120px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: clamp(12px, 2.2vw, 22px);
+    }
+
+    .bench-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 8px 18px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      line-height: 1.3;
+      letter-spacing: 0.015em;
+      color: var(--muted);
+    }
+
+    .bench-head h1 {
+      margin: 3px 0 0;
+      font-family: var(--display);
+      font-size: clamp(1.45rem, 3.3vw, 2.25rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.045em;
+    }
+
+    .head-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .head-chips span {
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.61rem;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: auto minmax(120px, 0.82fr) repeat(3, minmax(92px, 1fr));
+      align-items: end;
+      gap: 10px 14px;
+      padding: 11px 0;
+      border-block: 1px solid var(--line);
+    }
+
+    .control {
+      min-width: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .control.is-disabled {
+      opacity: 0.42;
+    }
+
+    .control > label,
+    .control > .label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 0.62rem;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .control output {
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .segmented {
+      display: inline-flex;
+      gap: 2px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+    }
+
+    .segmented button {
+      padding: 0 10px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .segmented button:hover {
+      color: var(--fg);
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #080808;
+      font-weight: 500;
+    }
+
+    select {
+      width: 100%;
+      height: 32px;
+      padding: 0 26px 0 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--panel);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c7c4ba' stroke-width='1.4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      color: var(--fg);
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    select option {
+      background: #0e0e13;
+      color: #f2f0e9;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 18px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      cursor: not-allowed;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--line-strong);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--line-strong);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 14px;
+      height: 14px;
+      margin-top: -5.5px;
+      border: 2px solid #0a0a0d;
+      border-radius: 50%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border: 2px solid #0a0a0d;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    input[type="range"]:focus-visible {
+      outline-offset: 2px;
+      border-radius: 999px;
+    }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--line);
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding: 9px 12px 10px;
+      background: var(--panel);
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.62rem;
+      line-height: 1.25;
+    }
+
+    .metric-value {
+      font-family: var(--mono);
+      font-size: clamp(1rem, 2.2vw, 1.24rem);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .metric-value.is-positive {
+      color: var(--accent);
+    }
+
+    .metric-value.is-negative {
+      color: var(--negative);
+    }
+
+    .metric-note {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.61rem;
+      line-height: 1.35;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chart-card {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      padding: 11px 13px 9px;
+      border: 1px solid var(--line-strong);
+      background: var(--panel);
+    }
+
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 5px;
+    }
+
+    .chart-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .chart-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+    }
+
+    .verdict {
+      padding: 2px 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+
+    .verdict.is-good {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 12px;
+      color: var(--muted);
+      font-size: 0.62rem;
+      line-height: 1.3;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 15px;
+      height: 2px;
+      background: var(--muted);
+    }
+
+    .swatch.accent {
+      background: var(--accent);
+    }
+
+    .swatch.dashed {
+      background: repeating-linear-gradient(to right, var(--muted) 0 3px, transparent 3px 5px);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(172px, 33vh, 255px);
+      min-height: 160px;
+    }
+
+    #equity-chart {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-foot {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.62rem;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 760px) {
+      .controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+      }
+
+      .controls .control:nth-child(5) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .head-chips {
+        display: none;
+      }
+
+      .readout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .metric {
+        padding: 8px 10px;
+      }
+
+      .segmented button {
+        padding: 0 8px;
+        font-size: 0.64rem;
+      }
+
+      select {
+        font-size: 0.66rem;
+      }
+    }
+
+    @media (max-height: 500px) {
+      .bench {
+        gap: 9px;
+        padding: 10px 12px;
+      }
+
+      .bench-head h1 {
+        font-size: clamp(1.2rem, 2.8vw, 1.65rem);
+      }
+
+      .controls {
+        padding: 8px 0;
+      }
+
+      .chart-wrap {
+        height: 160px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="bench" aria-labelledby="demo-title">
+    <header class="bench-head">
+      <div>
+        <p class="eyebrow">ma-backtester / synthetic lab / 1,260 sessions</p>
+        <h1 id="demo-title">test the signal, not the story.</h1>
+      </div>
+      <div class="head-chips" aria-label="Model assumptions">
+        <span>signal at close t</span>
+        <span>position from t+1</span>
+        <span>costs per side</span>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Backtest controls">
+      <div class="control">
+        <span class="label" id="mode-label">mode</span>
+        <div class="segmented" role="group" aria-labelledby="mode-label">
+          <button type="button" data-mode="manual" aria-pressed="true">manual</button>
+          <button type="button" data-mode="walk" aria-pressed="false">walk-forward</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="preset">market regime</label>
+        <select id="preset">
+          <option value="trend">steady trend</option>
+          <option value="chop">choppy range</option>
+          <option value="regime">regime shift</option>
+          <option value="shock">crash &amp; recover</option>
+        </select>
+      </div>
+
+      <div class="control" id="fast-control">
+        <label for="fast">fast ma <output id="fast-out" for="fast">12</output></label>
+        <input id="fast" type="range" min="4" max="40" step="1" value="12">
+      </div>
+
+      <div class="control" id="slow-control">
+        <label for="slow">slow ma <output id="slow-out" for="slow">48</output></label>
+        <input id="slow" type="range" min="10" max="120" step="1" value="48">
+      </div>
+
+      <div class="control" id="cost-control">
+        <label for="cost">cost / side <output id="cost-out" for="cost">8 bps</output></label>
+        <input id="cost" type="range" min="0" max="40" step="1" value="8">
+      </div>
+    </section>
+
+    <section class="readout" aria-label="Backtest results">
+      <div class="metric">
+        <span class="metric-label" id="strategy-label">strategy return</span>
+        <strong class="metric-value" id="metric-strategy">+0.0%</strong>
+        <span class="metric-note" id="note-strategy">$1 → $1.00</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label" id="bench-label">buy &amp; hold</span>
+        <strong class="metric-value" id="metric-benchmark">+0.0%</strong>
+        <span class="metric-note" id="note-benchmark">same window</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label" id="excess-label">excess vs hold</span>
+        <strong class="metric-value" id="metric-excess">+0.0 pp</strong>
+        <span class="metric-note" id="note-excess">after costs</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label" id="risk-label">max drawdown</span>
+        <strong class="metric-value" id="metric-drawdown">0.0%</strong>
+        <span class="metric-note" id="note-risk">0 trades</span>
+      </div>
+    </section>
+
+    <section class="chart-card" aria-labelledby="chart-title">
+      <div class="chart-head">
+        <div>
+          <p class="eyebrow" id="chart-kicker">manual windows / full sample</p>
+          <div class="chart-title-row">
+            <h2 id="chart-title">equity / $1 start</h2>
+            <span class="verdict" id="verdict">measuring…</span>
+          </div>
+        </div>
+        <div class="legend" aria-label="Chart legend">
+          <span><i class="swatch accent" aria-hidden="true"></i>strategy</span>
+          <span><i class="swatch dashed" aria-hidden="true"></i>buy &amp; hold</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="equity-chart" role="img" aria-label="Equity curve chart loading.">Equity curve comparing the moving-average strategy with buy and hold.</canvas>
+      </div>
+      <p class="chart-foot" id="chart-note">Synthetic prices. signal from close t, position from t+1; costs are charged whenever the position changes.</p>
+    </section>
+
+    <p id="bench-summary" class="sr-only" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TOTAL_DAYS = 1260;
+      const TRAIN_DAYS = 504;
+      const TEST_DAYS = 126;
+      const FAST_GRID = [5, 10, 15, 20, 25];
+      const SLOW_GRID = [30, 40, 50, 60, 80];
+      const TAU = Math.PI * 2;
+
+      const PRESETS = {
+        trend: {
+          label: "steady trend",
+          seed: 0x51a7,
+          drift: 0.00034,
+          vol: 0.0092,
+          cycleAmp: 0.00095,
+          cyclePeriod: 58,
+          shocks: [[372, -0.055], [888, 0.048]],
+          boosts: [],
+          shifts: []
+        },
+        chop: {
+          label: "choppy range",
+          seed: 0x0c40,
+          drift: 0.00003,
+          vol: 0.0118,
+          cycleAmp: 0.00175,
+          cyclePeriod: 38,
+          shocks: [],
+          boosts: [],
+          shifts: []
+        },
+        regime: {
+          label: "regime shift",
+          seed: 0x7e61,
+          drift: 0.0001,
+          vol: 0.0105,
+          cycleAmp: 0.0008,
+          cyclePeriod: 88,
+          shocks: [[760, 0.055]],
+          boosts: [],
+          shifts: [[0, 0.00072], [420, -0.00042], [760, 0.00048]]
+        },
+        shock: {
+          label: "crash & recover",
+          seed: 0x5ad0,
+          drift: 0.00028,
+          vol: 0.0102,
+          cycleAmp: 0.00085,
+          cyclePeriod: 70,
+          shocks: [[560, -0.16], [900, -0.065]],
+          boosts: [[600, 0.0018, 90]],
+          shifts: []
+        }
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+      const modeButtons = [...document.querySelectorAll("[data-mode]")];
+      const presetSelect = $("#preset");
+      const fastInput = $("#fast");
+      const slowInput = $("#slow");
+      const costInput = $("#cost");
+      const fastOutput = $("#fast-out");
+      const slowOutput = $("#slow-out");
+      const costOutput = $("#cost-out");
+      const fastControl = $("#fast-control");
+      const slowControl = $("#slow-control");
+      const canvas = $("#equity-chart");
+      const chartWrap = canvas.parentElement;
+      const summary = $("#bench-summary");
+      const context = canvas.getContext("2d");
+
+      const priceCache = new Map();
+      const smaCache = new Map();
+      let mode = "manual";
+      let currentResult = null;
+
+      function mulberry32(seed) {
+        let value = seed >>> 0;
+        return () => {
+          value += 0x6d2b79f5;
+          let t = value;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function gaussian(random) {
+        let u = 0;
+        let v = 0;
+        while (u === 0) u = random();
+        while (v === 0) v = random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+      }
+
+      function buildPrices(key) {
+        if (priceCache.has(key)) return priceCache.get(key);
+        const preset = PRESETS[key];
+        const random = mulberry32(preset.seed);
+        const prices = new Float64Array(TOTAL_DAYS);
+        const returns = new Float64Array(TOTAL_DAYS);
+        const shocks = new Map(preset.shocks);
+        prices[0] = 100;
+        let price = 100;
+
+        for (let day = 1; day < TOTAL_DAYS; day += 1) {
+          let drift = preset.drift;
+
+          for (const [start, extra] of preset.shifts) {
+            if (day >= start) drift += extra;
+          }
+          for (const [start, extra, length] of preset.boosts) {
+            if (day >= start && day < start + length) drift += extra;
+          }
+
+          drift += Math.sin((day / preset.cyclePeriod) * TAU) * preset.cycleAmp;
+          let dailyReturn = drift + preset.vol * gaussian(random) + (shocks.get(day) || 0);
+          dailyReturn = Math.max(-0.35, Math.min(0.35, dailyReturn));
+          price *= Math.exp(dailyReturn);
+          prices[day] = Math.max(1, price);
+          returns[day] = prices[day] / prices[day - 1] - 1;
+        }
+
+        const dataset = { prices, returns };
+        priceCache.set(key, dataset);
+        return dataset;
+      }
+
+      function getSma(key, window) {
+        const cacheKey = `${key}:${window}`;
+        if (smaCache.has(cacheKey)) return smaCache.get(cacheKey);
+        const { prices } = buildPrices(key);
+        const series = new Float64Array(TOTAL_DAYS);
+        let sum = 0;
+        for (let index = 0; index < TOTAL_DAYS; index += 1) {
+          sum += prices[index];
+          if (index >= window) sum -= prices[index - window];
+          series[index] = index >= window - 1 ? sum / window : NaN;
+        }
+        smaCache.set(cacheKey, series);
+        return series;
+      }
+
+      function simulate(returns, fastMa, slowMa, firstDay, lastDay, costRate) {
+        let equity = 1;
+        let position = 0;
+        let trades = 0;
+        const curve = [1];
+        const increments = [];
+
+        for (let day = firstDay; day <= lastDay; day += 1) {
+          const signalDay = day - 1;
+          const target = fastMa[signalDay] > slowMa[signalDay] ? 1 : 0;
+          const changed = target !== position;
+          if (changed) trades += 1;
+          const netReturn = target * returns[day] - (changed ? costRate : 0);
+          equity *= 1 + Math.max(-0.95, netReturn);
+          curve.push(equity);
+          increments.push(netReturn);
+          position = target;
+        }
+
+        return { curve, increments, total: equity - 1, trades };
+      }
+
+      function benchmark(returns, firstDay, lastDay) {
+        const curve = [1];
+        let equity = 1;
+        for (let day = firstDay; day <= lastDay; day += 1) {
+          equity *= 1 + returns[day];
+          curve.push(equity);
+        }
+        return { curve, total: equity - 1 };
+      }
+
+      function maxDrawdown(curve) {
+        let peak = curve[0];
+        let worst = 0;
+        for (const value of curve) {
+          if (value > peak) peak = value;
+          const drawdown = value / peak - 1;
+          if (drawdown < worst) worst = drawdown;
+        }
+        return worst;
+      }
+
+      function runManual(key, fastWindow, slowWindow, costRate) {
+        const { returns } = buildPrices(key);
+        const fastMa = getSma(key, fastWindow);
+        const slowMa = getSma(key, slowWindow);
+        const firstDay = slowWindow;
+        const lastDay = TOTAL_DAYS - 1;
+        const strategy = simulate(returns, fastMa, slowMa, firstDay, lastDay, costRate);
+        const hold = benchmark(returns, firstDay, lastDay);
+
+        return {
+          mode: "manual",
+          key,
+          fastWindow,
+          slowWindow,
+          costBps: Math.round(costRate * 10000),
+          equity: strategy.curve,
+          benchmark: hold.curve,
+          total: strategy.total,
+          hold: hold.total,
+          excess: strategy.total - hold.total,
+          drawdown: maxDrawdown(strategy.curve),
+          trades: strategy.trades,
+          windows: 0,
+          picks: [],
+          startDay: firstDay - 1,
+          endDay: lastDay
+        };
+      }
+
+      function runWalkForward(key, costRate) {
+        const { returns } = buildPrices(key);
+        const series = new Map();
+        const seriesFor = (window) => {
+          if (!series.has(window)) series.set(window, getSma(key, window));
+          return series.get(window);
+        };
+
+        const stitched = [1];
+        const holdCurve = [1];
+        const picks = [];
+        let equity = 1;
+        let hold = 1;
+        let trades = 0;
+        let windows = 0;
+        const firstTestDay = TRAIN_DAYS;
+
+        for (let testStart = firstTestDay; testStart < TOTAL_DAYS; testStart += TEST_DAYS) {
+          const testEnd = Math.min(TOTAL_DAYS - 1, testStart + TEST_DAYS - 1);
+          let best = null;
+
+          for (const fastWindow of FAST_GRID) {
+            for (const slowWindow of SLOW_GRID) {
+              const fastMa = seriesFor(fastWindow);
+              const slowMa = seriesFor(slowWindow);
+              const trainStart = testStart - TRAIN_DAYS + slowWindow;
+              const train = simulate(returns, fastMa, slowMa, trainStart, testStart - 1, costRate);
+              const better = !best
+                || train.total > best.total + 1e-10
+                || (Math.abs(train.total - best.total) <= 1e-10 && train.trades < best.trades);
+              if (better) {
+                best = { fastWindow, slowWindow, total: train.total, trades: train.trades };
+              }
+            }
+          }
+
+          const fastMa = seriesFor(best.fastWindow);
+          const slowMa = seriesFor(best.slowWindow);
+          const test = simulate(returns, fastMa, slowMa, testStart, testEnd, costRate);
+
+          for (const increment of test.increments) {
+            equity *= 1 + increment;
+            stitched.push(equity);
+          }
+          for (let day = testStart; day <= testEnd; day += 1) {
+            hold *= 1 + returns[day];
+            holdCurve.push(hold);
+          }
+
+          trades += test.trades;
+          windows += 1;
+          picks.push(`${best.fastWindow}/${best.slowWindow}`);
+        }
+
+        return {
+          mode: "walk",
+          key,
+          costBps: Math.round(costRate * 10000),
+          equity: stitched,
+          benchmark: holdCurve,
+          total: stitched[stitched.length - 1] - 1,
+          hold: holdCurve[holdCurve.length - 1] - 1,
+          excess: (stitched[stitched.length - 1] - 1) - (holdCurve[holdCurve.length - 1] - 1),
+          drawdown: maxDrawdown(stitched),
+          trades,
+          windows,
+          picks,
+          startDay: firstTestDay - 1,
+          endDay: TOTAL_DAYS - 1
+        };
+      }
+
+      function signedPercent(value, digits = 1) {
+        const number = value * 100;
+        const sign = number > 0.0005 ? "+" : number < -0.0005 ? "−" : "";
+        return `${sign}${Math.abs(number).toFixed(digits)}%`;
+      }
+
+      function setSigned(element, value, text) {
+        element.textContent = text;
+        element.classList.toggle("is-positive", value > 0.0005);
+        element.classList.toggle("is-negative", value < -0.0005);
+      }
+
+      function money(value) {
+        return `$${value.toFixed(2)}`;
+      }
+
+      function updateLabels() {
+        if (mode === "walk") {
+          fastOutput.textContent = "auto";
+          slowOutput.textContent = "auto";
+        } else {
+          fastOutput.textContent = fastInput.value;
+          slowOutput.textContent = slowInput.value;
+        }
+        costOutput.textContent = `${costInput.value} bps`;
+      }
+
+      function yearLabel(dayIndex) {
+        return `'${String(2022 + Math.round(dayIndex / 252)).slice(-2)}`;
+      }
+
+      function drawChart(result) {
+        const width = chartWrap.clientWidth;
+        const height = chartWrap.clientHeight;
+        if (!context || width < 2 || height < 2) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetWidth = Math.round(width * dpr);
+        const targetHeight = Math.round(height * dpr);
+        if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+        }
+        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        context.clearRect(0, 0, width, height);
+
+        const pad = { top: 12, right: 12, bottom: 24, left: 46 };
+        const plotWidth = Math.max(10, width - pad.left - pad.right);
+        const plotHeight = Math.max(10, height - pad.top - pad.bottom);
+        const all = result.equity.concat(result.benchmark);
+        let min = Math.min(...all);
+        let max = Math.max(...all);
+        const span = max - min || 0.1;
+        min -= span * 0.12;
+        max += span * 0.12;
+
+        const xFor = (index, length) => pad.left + (length <= 1 ? 0 : (index / (length - 1)) * plotWidth);
+        const yFor = (value) => pad.top + (1 - (value - min) / (max - min)) * plotHeight;
+
+        context.font = '10px "IBM Plex Mono", "Courier New", monospace';
+        context.textBaseline = "middle";
+        context.textAlign = "right";
+        context.lineWidth = 1;
+
+        for (let tick = 0; tick <= 3; tick += 1) {
+          const value = min + ((max - min) * tick) / 3;
+          const y = Math.round(yFor(value)) + 0.5;
+          context.strokeStyle = "rgba(242, 240, 233, 0.085)";
+          context.beginPath();
+          context.moveTo(pad.left, y);
+          context.lineTo(pad.left + plotWidth, y);
+          context.stroke();
+          context.fillStyle = "#8c8a82";
+          context.fillText(money(value), pad.left - 7, y);
+        }
+
+        const dayAt = (index, length) => result.startDay + (index / Math.max(1, length - 1)) * (result.endDay - result.startDay);
+        const tickDays = [];
+        for (let year = 0; year <= 5; year += 1) {
+          const day = year * 252;
+          if (day > result.startDay + 18 && day < result.endDay - 18) tickDays.push(day);
+        }
+        if (!tickDays.length) tickDays.push((result.startDay + result.endDay) / 2);
+
+        context.textAlign = "center";
+        context.fillStyle = "#8c8a82";
+        for (const day of tickDays) {
+          const ratio = (day - result.startDay) / Math.max(1, result.endDay - result.startDay);
+          const x = pad.left + ratio * plotWidth;
+          context.strokeStyle = "rgba(242, 240, 233, 0.075)";
+          context.beginPath();
+          context.moveTo(Math.round(x) + 0.5, pad.top);
+          context.lineTo(Math.round(x) + 0.5, pad.top + plotHeight);
+          context.stroke();
+          context.fillText(yearLabel(day), x, height - 7);
+        }
+
+        const strategyPath = () => {
+          context.beginPath();
+          result.equity.forEach((value, index) => {
+            const x = xFor(index, result.equity.length);
+            const y = yFor(value);
+            if (index === 0) context.moveTo(x, y);
+            else context.lineTo(x, y);
+          });
+        };
+
+        strategyPath();
+        context.lineTo(xFor(result.equity.length - 1, result.equity.length), pad.top + plotHeight);
+        context.lineTo(pad.left, pad.top + plotHeight);
+        context.closePath();
+        const fill = context.createLinearGradient(0, pad.top, 0, pad.top + plotHeight);
+        fill.addColorStop(0, "rgba(91, 108, 255, 0.22)");
+        fill.addColorStop(1, "rgba(91, 108, 255, 0)");
+        context.fillStyle = fill;
+        context.fill();
+
+        context.save();
+        context.beginPath();
+        result.benchmark.forEach((value, index) => {
+          const x = xFor(index, result.benchmark.length);
+          const y = yFor(value);
+          if (index === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        });
+        context.strokeStyle = "rgba(242, 240, 233, 0.46)";
+        context.lineWidth = 1.4;
+        context.setLineDash([4, 4]);
+        context.lineJoin = "round";
+        context.stroke();
+        context.restore();
+
+        strategyPath();
+        context.strokeStyle = "#5b6cff";
+        context.lineWidth = 2.2;
+        context.lineJoin = "round";
+        context.lineCap = "round";
+        context.stroke();
+
+        const markLast = (series, color) => {
+          const x = xFor(series.length - 1, series.length);
+          const y = yFor(series[series.length - 1]);
+          context.fillStyle = color;
+          context.beginPath();
+          context.arc(x, y, 2.8, 0, TAU);
+          context.fill();
+        };
+        markLast(result.benchmark, "#c7c4ba");
+        markLast(result.equity, "#5b6cff");
+      }
+
+      function render(result) {
+        const preset = PRESETS[result.key];
+        setSigned($("#metric-strategy"), result.total, signedPercent(result.total));
+        setSigned($("#metric-benchmark"), result.hold, signedPercent(result.hold));
+        setSigned($("#metric-excess"), result.excess, `${result.excess >= 0 ? "+" : "−"}${Math.abs(result.excess * 100).toFixed(1)} pp`);
+        setSigned($("#metric-drawdown"), result.drawdown, signedPercent(result.drawdown).replace("+", ""));
+
+        $("#strategy-label").textContent = result.mode === "walk" ? "out-of-sample return" : "strategy return";
+        $("#note-strategy").textContent = `$1 → ${money(Math.max(0, 1 + result.total))} after costs`;
+        $("#note-benchmark").textContent = result.mode === "walk" ? "same out-of-sample window" : "same evaluated window";
+        $("#note-excess").textContent = result.excess > 0.0005 ? "edge after costs" : result.excess < -0.0005 ? "cost of the signal" : "level after costs";
+        $("#note-risk").textContent = result.mode === "walk"
+          ? `${result.windows} windows · ${result.trades} trades`
+          : `${result.trades} trades`;
+
+        const verdict = $("#verdict");
+        verdict.textContent = result.excess > 0.0005 ? "beat the hold" : result.excess < -0.0005 ? "lagged the hold" : "tied the hold";
+        verdict.classList.toggle("is-good", result.excess > 0.0005);
+
+        const title = $("#chart-title");
+        const kicker = $("#chart-kicker");
+        const note = $("#chart-note");
+
+        if (result.mode === "walk") {
+          title.textContent = "out-of-sample equity / $1";
+          kicker.textContent = `walk-forward / ${result.windows} windows · ${TRAIN_DAYS} train → ${TEST_DAYS} test`;
+          note.textContent = `Rolling OOS stitch. Each window starts flat; grid searches ${FAST_GRID.length}×${SLOW_GRID.length} fast/slow pairs in-sample, then trades the winner on the next ${TEST_DAYS} sessions. Last pick ${result.picks[result.picks.length - 1]}; ${result.costBps} bps per side.`;
+        } else {
+          title.textContent = "equity / $1 start";
+          kicker.textContent = `manual windows / full sample · ${result.fastWindow} / ${result.slowWindow} ma`;
+          note.textContent = `Signal from close t, position from t+1. ${result.costBps} bps charged per side on every position change; first ${result.slowWindow} sessions are warm-up. Synthetic prices — a teaching preview, not investment advice.`;
+        }
+
+        const chartLabel = result.mode === "walk"
+          ? `Out-of-sample equity curve after walk-forward validation. Strategy ${signedPercent(result.total)} versus buy and hold ${signedPercent(result.hold)}, maximum drawdown ${signedPercent(result.drawdown)}, ${result.windows} windows and ${result.trades} trades.`
+          : `Equity curve for ${result.fastWindow} over ${result.slowWindow} moving average crossover. Strategy ${signedPercent(result.total)} versus buy and hold ${signedPercent(result.hold)}, maximum drawdown ${signedPercent(result.drawdown)}, ${result.trades} trades.`;
+        canvas.setAttribute("aria-label", chartLabel);
+
+        summary.textContent = result.mode === "walk"
+          ? `Walk-forward result on ${preset.label} prices: strategy ${signedPercent(result.total)} versus buy and hold ${signedPercent(result.hold)}. Maximum drawdown ${signedPercent(result.drawdown)}, ${result.trades} trades across ${result.windows} out-of-sample windows, costs ${result.costBps} basis points per side.`
+          : `Manual ${result.fastWindow} over ${result.slowWindow} moving average crossover on ${preset.label} prices: strategy ${signedPercent(result.total)} versus buy and hold ${signedPercent(result.hold)}. Maximum drawdown ${signedPercent(result.drawdown)}, ${result.trades} trades, costs ${result.costBps} basis points per side.`;
+
+        drawChart(result);
+      }
+
+      function clampWindows(source) {
+        let fast = Number(fastInput.value);
+        let slow = Number(slowInput.value);
+        if (slow - fast < 4) {
+          if (source === "fast") {
+            slow = Math.min(120, fast + 4);
+            if (slow - fast < 4) fast = Math.max(4, slow - 4);
+          } else {
+            fast = Math.max(4, slow - 4);
+            if (slow - fast < 4) slow = Math.min(120, fast + 4);
+          }
+        }
+        fastInput.value = String(fast);
+        slowInput.value = String(slow);
+      }
+
+      function refresh() {
+        clampWindows("slow");
+        updateLabels();
+        const key = presetSelect.value;
+        const costRate = Number(costInput.value) / 10000;
+        currentResult = mode === "walk"
+          ? runWalkForward(key, costRate)
+          : runManual(key, Number(fastInput.value), Number(slowInput.value), costRate);
+        render(currentResult);
+      }
+
+      modeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          mode = button.dataset.mode;
+          modeButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+          const disabled = mode === "walk";
+          fastInput.disabled = disabled;
+          slowInput.disabled = disabled;
+          fastControl.classList.toggle("is-disabled", disabled);
+          slowControl.classList.toggle("is-disabled", disabled);
+          refresh();
+        });
+      });
+
+      fastInput.addEventListener("input", () => {
+        clampWindows("fast");
+        updateLabels();
+        refresh();
+      });
+      slowInput.addEventListener("input", () => {
+        clampWindows("slow");
+        updateLabels();
+        refresh();
+      });
+      costInput.addEventListener("input", () => {
+        updateLabels();
+        refresh();
+      });
+      presetSelect.addEventListener("change", refresh);
+
+      if (typeof ResizeObserver === "function") {
+        let resizeFrame = 0;
+        const observer = new ResizeObserver(() => {
+          cancelAnimationFrame(resizeFrame);
+          resizeFrame = requestAnimationFrame(() => {
+            if (currentResult) drawChart(currentResult);
+          });
+        });
+        observer.observe(chartWrap);
+      } else {
+        window.addEventListener("resize", () => {
+          if (currentResult) drawChart(currentResult);
+        });
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (currentResult) drawChart(currentResult);
+        });
+      }
+
+      refresh();
+    })();
+  </script>
+</body>
+</html>

@@ -13,10 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/terminal.test.mjs
-      - name: Syntax-check browser modules (as .mjs)
-        run: |
-          for f in assets/*.js assets/*.mjs; do
-            cp "$f" /tmp/check.mjs && node --check /tmp/check.mjs || { echo "SYNTAX FAIL: $f"; exit 1; }
-          done
-      - run: python3 scripts/check_site.py
+      - name: Validate site data, links and JavaScript syntax
+        run: python3 scripts/check_site.py

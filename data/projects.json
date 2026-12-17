@@ -1,0 +1,135 @@
+[
+  {
+    "id": "ma-backtester",
+    "index": "01",
+    "title": "ma backtester",
+    "kicker": "quant lab / python",
+    "year": "2026",
+    "summary": "a moving-average crossover backtester that reports the honest result — costs, slippage and out-of-sample included.",
+    "description": "a small backtesting lab for classic moving-average crossover strategies. it avoids look-ahead bias, charges commission and slippage per side, supports long-only or long-short runs, reconciles a full trade log with the equity curve and evaluates walk-forward windows.",
+    "details": [
+      "Signal is computed from the close of day t and applied from t+1, so the strategy cannot trade on information it would not have had.",
+      "Every position change pays commission plus slippage in basis points; the trade log reconciles with the daily-rebalanced equity curve.",
+      "Walk-forward optimisation searches a fast/slow grid in-sample, then applies the winner to the next six months and stitches the out-of-sample equity together."
+    ],
+    "tags": ["python", "pandas", "numpy", "matplotlib", "yfinance"],
+    "thumb": "assets/thumbs/ma-backtester.svg",
+    "thumb_alt": "Dark chart thumbnail with two moving-average curves and an equity line.",
+    "demo_url": "assets/featured.html",
+    "external": true,
+    "repo_url": "https://github.com/mx101001/ma-backtester",
+    "repo_label": "mx101001/ma-backtester",
+    "featured": true
+  },
+  {
+    "id": "glider-cannon",
+    "index": "02",
+    "title": "glider cannon",
+    "kicker": "creative coding / c",
+    "year": "2026",
+    "summary": "the gosper glider gun in 707 bytes of obfuscated c, with a readable twin and byte-identical output.",
+    "description": "an IOCCC entry: a toroidal 24×80 Game of Life simulation that animates the Gosper glider gun. each row of the pattern is packed into nine hexadecimal bitmask constants, and the obfuscated source is arranged in the shape of a glider.",
+    "details": [
+      "Obfuscated and readable versions produce the same output, checked with cmp through the Makefile.",
+      "Ships as one 707-byte C file with no external libraries beyond stdio.h.",
+      "Compiles cleanly with gcc and clang under strict warnings."
+    ],
+    "tags": ["c99", "make", "cellular automata"],
+    "thumb": "assets/thumbs/glider-cannon.svg",
+    "thumb_alt": "Pixel grid showing a glider gun pattern with bright cells on a dark field.",
+    "demo_url": "#lab",
+    "external": false,
+    "repo_url": "https://github.com/mx101001/ioccc-glider-cannon",
+    "repo_label": "mx101001/ioccc-glider-cannon",
+    "featured": false
+  },
+  {
+    "id": "file-reader-mcp",
+    "index": "03",
+    "title": "file-reader mcp",
+    "kicker": "developer tools / typescript",
+    "year": "2026",
+    "summary": "a small model context protocol server that exposes careful filesystem tools over stdio.",
+    "description": "an MCP server built with the official TypeScript SDK and zod schemas. it wraps everyday filesystem inspection into explicit, typed tools: read a file, read a line range, list a directory and inspect metadata.",
+    "details": [
+      "read_file supports utf-8, base64 and hex encodings with size and modification metadata.",
+      "list_directory can walk recursively while keeping output indented and readable.",
+      "read_file_range returns numbered lines and handles open-ended ranges; every tool reports errors as structured MCP results."
+    ],
+    "tags": ["typescript", "mcp", "zod", "node.js"],
+    "thumb": "assets/thumbs/file-reader-mcp.svg",
+    "thumb_alt": "Abstract file tree connected to a typed tool card.",
+    "demo_url": "assets/sandbox.html?project=file-reader-mcp",
+    "external": true,
+    "repo_url": "https://github.com/mx101001/MCP",
+    "repo_label": "mx101001/MCP",
+    "featured": false
+  },
+  {
+    "id": "task-api",
+    "index": "04",
+    "title": "task api",
+    "kicker": "web service / php",
+    "year": "2026",
+    "summary": "a json rest service for users and tasks: register, log in, create, list, update and delete.",
+    "description": "a small PHP and MySQL API built around JSON endpoints. users can register and log in, then manage their own tasks through a compact set of CRUD routes.",
+    "details": [
+      "Routes cover register, login, task creation, listing, updates and deletion.",
+      "Database access lives in a small config layer; requests and responses stay in JSON.",
+      "Tested by hand in Postman while mapping each endpoint and its response shape."
+    ],
+    "tags": ["php", "mysql", "rest", "json"],
+    "thumb": "assets/thumbs/task-api.svg",
+    "thumb_alt": "Endpoint map with request and response blocks linked by lines.",
+    "demo_url": "assets/sandbox.html?project=task-api",
+    "external": true,
+    "repo_url": "https://github.com/mx101001/web-service-php",
+    "repo_label": "mx101001/web-service-php",
+    "featured": false
+  },
+  {
+    "id": "gara-cavalli",
+    "index": "05",
+    "title": "gara cavalli",
+    "kicker": "concurrency lab / java",
+    "year": "2025",
+    "summary": "five threads race toward the finish line while a random shoeing incident interrupts one of them.",
+    "description": "a Java multithreading exercise that turns a horse race into a concurrency problem. each horse runs in its own thread, waits on a CountDownLatch for the starting signal, moves with a random step size and logs arrivals into a thread-safe leaderboard.",
+    "details": [
+      "A CountDownLatch makes every horse start at the same instant.",
+      "One random horse is interrupted mid-race to model an injury; the thread handles interruption explicitly.",
+      "A CopyOnWriteArrayList collects the ranking and the whole race is written to classifica.txt.",
+      "Built as a pair exercise with Filippo Berti."
+    ],
+    "tags": ["java", "threads", "concurrency"],
+    "thumb": "assets/thumbs/gara-cavalli.svg",
+    "thumb_alt": "Five race lanes with markers at different positions and one interrupted lane.",
+    "demo_url": "assets/sandbox.html?project=gara-cavalli",
+    "external": true,
+    "repo_url": "https://github.com/mx101001/GaraCavalli",
+    "repo_label": "mx101001/GaraCavalli",
+    "featured": false
+  },
+  {
+    "id": "wsl-gns3-switch",
+    "index": "06",
+    "title": "wsl / gns3 switch",
+    "kicker": "networking utility / powershell",
+    "year": "2025",
+    "summary": "a powershell switch that toggles hyper-v so wsl2 and gns3 vm can take turns.",
+    "description": "a tiny utility for a machine where WSL2 and the GNS3 VM cannot run at the same time because of Hyper-V conflicts. one menu selects the environment and runs the required checks and switches.",
+    "details": [
+      "Switches between the WSL2 configuration and the GNS3/VMware configuration from one prompt.",
+      "Replaces a repeated manual sequence of Windows feature and boot commands.",
+      "Designed for a local lab setup; run from an elevated PowerShell session."
+    ],
+    "tags": ["powershell", "wsl2", "gns3", "hyper-v"],
+    "thumb": "assets/thumbs/wsl-gns3-switch.svg",
+    "thumb_alt": "Two network modes, WSL2 and GNS3, linked by a toggle switch.",
+    "demo_url": "assets/sandbox.html?project=wsl-gns3-switch",
+    "external": true,
+    "repo_url": "https://github.com/mx101001/disable-hyper-v-to-make-gns3-work",
+    "repo_label": "mx101001/disable-hyper-v-to-make-gns3-work",
+    "featured": false
+  }
+]

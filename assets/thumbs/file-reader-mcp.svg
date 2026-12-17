@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">file-reader MCP preview</title>
+  <desc id="desc">A directory tree connected to a typed read_file tool result.</desc>
+  <rect width="800" height="500" fill="#0b0b0e"/>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="13">
+    <text x="52" y="44" fill="#8c8a82">file-reader mcp / stdio</text>
+    <text x="748" y="44" text-anchor="end" fill="#5b6cff">typescript + zod</text>
+  </g>
+  <rect x="52" y="78" width="300" height="330" fill="#101014" stroke="#23232a"/>
+  <rect x="448" y="78" width="300" height="330" fill="#101014" stroke="#23232a"/>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="14">
+    <text x="72" y="110" fill="#8c8a82">list_directory</text>
+    <text x="468" y="110" fill="#5b6cff">read_file</text>
+    <text x="72" y="160" fill="#f2f0e9">src/</text>
+    <text x="94" y="192" fill="#8c8a82">index.ts</text>
+    <text x="72" y="224" fill="#8c8a82">package.json</text>
+    <text x="72" y="256" fill="#8c8a82">README.md</text>
+    <text x="72" y="288" fill="#8c8a82">tsconfig.json</text>
+    <text x="72" y="320" fill="#8c8a82">dist/</text>
+    <rect x="64" y="176" width="148" height="24" fill="none" stroke="#5b6cff" stroke-width="1.5"/>
+    <text x="468" y="160" fill="#8c8a82">{</text>
+    <text x="484" y="188" fill="#f2f0e9">"encoding": <tspan fill="#5b6cff">"utf-8"</tspan>,</text>
+    <text x="484" y="216" fill="#f2f0e9">"lines": <tspan fill="#5b6cff">178</tspan>,</text>
+    <text x="484" y="244" fill="#f2f0e9">"tool": <tspan fill="#5b6cff">"read_file"</tspan></text>
+    <text x="468" y="272" fill="#8c8a82">}</text>
+  </g>
+  <g stroke="#5b6cff" stroke-width="2">
+    <path d="M352 243H448"/>
+    <circle cx="352" cy="243" r="5" fill="#0b0b0e"/>
+    <circle cx="448" cy="243" r="5" fill="#5b6cff"/>
+  </g>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="13">
+    <text x="52" y="462" fill="#8c8a82">4 tools / structured errors</text>
+    <text x="748" y="462" text-anchor="end" fill="#8c8a82">source: mx101001/MCP</text>
+  </g>
+</svg>

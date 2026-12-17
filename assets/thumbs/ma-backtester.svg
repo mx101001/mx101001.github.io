@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">ma backtester preview</title>
+  <desc id="desc">A dark synthetic equity chart with a strategy line and a buy-and-hold benchmark.</desc>
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b6cff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#5b6cff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="#0b0b0e"/>
+  <g stroke="#1a1a21" stroke-width="1">
+    <path d="M64 90H736M64 150H736M64 210H736M64 270H736M64 330H736M64 390H736"/>
+    <path d="M64 90V390M176 90V390M288 90V390M400 90V390M512 90V390M624 90V390M736 90V390"/>
+  </g>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" fill="#8c8a82" font-size="14">
+    <text x="64" y="60">equity / synthetic preview</text>
+    <text x="736" y="60" text-anchor="end" fill="#5b6cff">ma 50 / 200</text>
+    <text x="64" y="436">no look-ahead</text>
+    <text x="400" y="436" text-anchor="middle">costs + slippage</text>
+    <text x="736" y="436" text-anchor="end">walk-forward</text>
+  </g>
+  <path d="M64 334C112 320 139 342 182 318C232 288 251 308 300 282C344 260 362 286 411 252C457 224 478 241 527 208C574 176 596 180 640 146C673 120 706 116 736 96V390H64Z" fill="url(#fade)"/>
+  <path d="M64 334C112 320 139 342 182 318C232 288 251 308 300 282C344 260 362 286 411 252C457 224 478 241 527 208C574 176 596 180 640 146C673 120 706 116 736 96" fill="none" stroke="#5b6cff" stroke-width="4"/>
+  <path d="M64 318C119 294 160 310 209 286C256 263 294 272 341 245C390 218 431 228 477 200C522 173 558 184 606 156C653 128 700 128 736 112" fill="none" stroke="#f2f0e9" stroke-width="2.5" stroke-dasharray="7 7" opacity=".72"/>
+  <g fill="#5b6cff" stroke="#0b0b0e" stroke-width="3">
+    <circle cx="300" cy="282" r="5"/><circle cx="411" cy="252" r="5"/><circle cx="527" cy="208" r="5"/><circle cx="640" cy="146" r="5"/>
+  </g>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="13">
+    <circle cx="76" cy="470" r="4" fill="#5b6cff"/><text x="90" y="474" fill="#f2f0e9">strategy</text>
+    <circle cx="190" cy="470" r="4" fill="#f2f0e9" opacity=".7"/><text x="204" y="474" fill="#8c8a82">buy &amp; hold</text>
+    <text x="736" y="474" text-anchor="end" fill="#8c8a82">source: mx101001/ma-backtester</text>
+  </g>
+</svg>

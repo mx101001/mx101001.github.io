@@ -1,0 +1,108 @@
+[
+  {
+    "id": "ma-backtester-2026",
+    "date": "11.26",
+    "sort": "2026-11-30",
+    "place": "independent / github",
+    "role": "author — ma backtester",
+    "summary": "released a python moving-average backtester with costs, a reconciled trade log and walk-forward validation.",
+    "details": [
+      "The project measures a classic moving-average crossover without look-ahead bias: signals from the close of day t are executed from t+1.",
+      "Commission and slippage are charged per side, and the trade log reconciles with the daily-rebalanced equity curve.",
+      "Walk-forward runs search a fast/slow grid in-sample and report the out-of-sample result, including when it is unflattering."
+    ],
+    "url": "https://github.com/mx101001/ma-backtester",
+    "link_label": "repository"
+  },
+  {
+    "id": "glider-cannon-2026",
+    "date": "08.26",
+    "sort": "2026-08-26",
+    "place": "ioccc / github",
+    "role": "author — glider cannon",
+    "summary": "published a 707-byte obfuscated c Game of Life entry with a readable, byte-identical twin.",
+    "details": [
+      "The program animates the Gosper glider gun on a toroidal 24×80 universe.",
+      "Each pattern row is packed into hexadecimal bitmask constants, and the obfuscated source is shaped like a glider.",
+      "A Makefile target checks that the obfuscated and readable versions emit the same bytes with cmp."
+    ],
+    "url": "https://github.com/mx101001/ioccc-glider-cannon",
+    "link_label": "repository"
+  },
+  {
+    "id": "file-reader-mcp-2026",
+    "date": "05.26",
+    "sort": "2026-05-20",
+    "place": "independent / github",
+    "role": "author — file-reader mcp",
+    "summary": "built a typed model context protocol server for reading and listing files over stdio.",
+    "details": [
+      "Uses the official TypeScript MCP SDK with zod schemas for tool inputs.",
+      "Exposes read_file, read_file_range, list_directory and file_info as explicit tools.",
+      "Errors are returned as structured MCP tool results instead of crashing the process."
+    ],
+    "url": "https://github.com/mx101001/MCP",
+    "link_label": "repository"
+  },
+  {
+    "id": "mattress-threads-2025",
+    "date": "11.25",
+    "sort": "2025-11-14",
+    "place": "concurrency lab / github",
+    "role": "author — production threads",
+    "summary": "simulated a two-stage mattress production line with parallel java threads and join synchronisation.",
+    "details": [
+      "Two worker threads model frame assembly and padding as simultaneous stages.",
+      "Thread.sleep and join coordinate the timeline, with exception handling around interruptions.",
+      "The exercise makes the difference between sequential and parallel execution visible in the log."
+    ],
+    "url": "https://github.com/mx101001/Mongardini_Dario_Thread",
+    "link_label": "repository"
+  },
+  {
+    "id": "gara-cavalli-2025",
+    "date": "10.25",
+    "sort": "2025-10-19",
+    "place": "concurrency lab / github",
+    "role": "co-author — gara cavalli",
+    "summary": "built a multithreaded horse race with a shared start latch, random speeds and a concurrent ranking.",
+    "details": [
+      "Each horse runs as its own Java thread and waits on a CountDownLatch until the starting signal.",
+      "A random horse is interrupted mid-race to simulate an injury and exercise interruption handling.",
+      "The finishing order is stored in a CopyOnWriteArrayList and written to classifica.txt.",
+      "Built with Filippo Berti."
+    ],
+    "url": "https://github.com/mx101001/GaraCavalli",
+    "link_label": "repository"
+  },
+  {
+    "id": "wsl-gns3-2025",
+    "date": "10.25",
+    "sort": "2025-10-10",
+    "place": "networking lab / github",
+    "role": "author — wsl / gns3 switch",
+    "summary": "published a powershell helper for switching between wsl2 and the gns3 vm.",
+    "details": [
+      "The script wraps the Windows feature and boot configuration dance needed to swap environments.",
+      "One menu item selects the WSL2 mode or the GNS3/VMware mode.",
+      "Written for local lab machines where Hyper-V, WSL2 and VMware conflict."
+    ],
+    "url": "https://github.com/mx101001/disable-hyper-v-to-make-gns3-work",
+    "link_label": "repository"
+  },
+  {
+    "id": "github-start-2024",
+    "date": "05.24",
+    "sort": "2024-05-22",
+    "place": "github / mx101001",
+    "role": "first public repository",
+    "summary": "joined github and started publishing the archive of projects and experiments that became this portfolio.",
+    "details": [
+      "The public archive spans web services, C experiments, Java concurrency exercises and developer tools.",
+      "The projects page collects six representative builds from the repository list.",
+      "This site is plain HTML, CSS and JavaScript, served from the same GitHub Pages repository."
+    ],
+    "url": "https://github.com/mx101001",
+    "link_label": "github profile"
+  }
+]

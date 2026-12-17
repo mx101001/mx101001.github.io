@@ -1,0 +1,2412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080808">
+  <title>Sandbox — Dario Mongardini</title>
+  <meta name="description" content="Browser-side interactive previews of four builds by Dario Mongardini: file-reader MCP, task API, Gara Cavalli threads and the WSL/GNS3 switch.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080808;
+      --bg-soft: #0b0b0e;
+      --bg-elev: #0e0e13;
+      --fg: #f2f0e9;
+      --fg-dim: #c7c4ba;
+      --muted: #8c8a82;
+      --line: rgba(242, 240, 233, 0.14);
+      --line-strong: rgba(242, 240, 233, 0.28);
+      --accent: #5b6cff;
+      --negative: #ff8b78;
+      --display: "Syne", "Arial Black", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", "Courier New", monospace;
+      --pad: clamp(1rem, 4vw, 2.75rem);
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+      color-scheme: dark;
+      scrollbar-color: var(--line-strong) var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 88% -8%, rgba(91, 108, 255, 0.13), transparent 34rem),
+        var(--bg);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: #080808;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    p,
+    h1,
+    h2,
+    h3,
+    pre,
+    ol {
+      margin: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .accent {
+      color: var(--accent);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 100;
+      padding: 0.65rem 0.9rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #080808;
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-decoration: none;
+      transform: translateY(-200%);
+      transition: transform 0.2s var(--ease);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .sandbox-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+      padding: 12px var(--pad);
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 8, 8, 0.9);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      color: var(--fg);
+      font-family: var(--display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-tail {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0;
+      transition: color 0.2s ease;
+    }
+
+    .brand:hover .brand-tail {
+      color: var(--accent);
+    }
+
+    .project-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .project-nav a {
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.64rem;
+      line-height: 1.25;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .project-nav a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .project-nav a[aria-current="page"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #080808;
+      font-weight: 500;
+    }
+
+    .sandbox-main {
+      width: min(100%, 1240px);
+      margin: 0 auto;
+      padding: clamp(1.6rem, 4vw, 3.6rem) var(--pad) 4.5rem;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 0.68rem;
+      line-height: 1.45;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tags li {
+      padding: 3px 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.62rem;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 34px;
+      padding: 0.55rem 0.95rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-solid {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #080808;
+      font-weight: 500;
+    }
+
+    .btn-solid:hover:not(:disabled) {
+      border-color: var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.61rem;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .status-chip::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .status-chip[data-kind="warn"]::before {
+      background: var(--negative);
+    }
+
+    .demo-shell {
+      width: 100%;
+      padding: clamp(13px, 2vw, 22px);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-soft);
+    }
+
+    .demo-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      margin-bottom: 13px;
+    }
+
+    .demo-kicker {
+      color: var(--muted);
+      font-size: 0.64rem;
+      line-height: 1.4;
+    }
+
+    .panel-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.6rem;
+      line-height: 1.4;
+    }
+
+    .method {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      min-width: 2.55rem;
+      padding: 2px 5px;
+      border: 1px solid currentColor;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.55rem;
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+    }
+
+    .method.get { color: var(--accent); }
+    .method.post { border-color: var(--accent); background: var(--accent); color: #080808; }
+    .method.put { color: var(--fg); }
+    .method.delete { color: var(--negative); }
+
+    .hub-hero { max-width: 1040px; }
+
+    .hub-title {
+      margin: 0.7rem 0 1.3rem;
+      font-family: var(--display);
+      font-size: clamp(3rem, 9vw, 7rem);
+      font-weight: 700;
+      line-height: 0.84;
+      letter-spacing: -0.065em;
+    }
+
+    .hub-lede {
+      max-width: 62ch;
+      color: var(--fg-dim);
+      font-size: clamp(0.78rem, 1.1vw, 0.88rem);
+      line-height: 1.75;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      margin-top: clamp(2rem, 4.5vw, 3.6rem);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--line);
+    }
+
+    .hub-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      min-width: 0;
+      padding: clamp(1.2rem, 2.6vw, 2.15rem);
+      background: var(--bg-soft);
+      color: inherit;
+      text-decoration: none;
+      transition: background-color 0.25s ease;
+    }
+
+    .hub-card:hover { background: var(--bg-elev); }
+
+    .hub-card-top,
+    .hub-card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hub-num { color: var(--accent); font-size: 0.68rem; }
+    .hub-kicker { color: var(--muted); font-size: 0.62rem; text-align: right; }
+
+    .hub-card-title {
+      margin-top: 0.25rem;
+      font-family: var(--display);
+      font-size: clamp(2rem, 3.8vw, 3.3rem);
+      font-weight: 700;
+      line-height: 0.88;
+      letter-spacing: -0.055em;
+      transition: color 0.2s ease;
+    }
+
+    .hub-card:hover .hub-card-title { color: var(--accent); }
+
+    .hub-summary {
+      max-width: 46ch;
+      color: var(--fg-dim);
+      font-size: 0.76rem;
+      line-height: 1.7;
+    }
+
+    .hub-card-foot { margin-top: auto; padding-top: 1.1rem; }
+
+    .hub-open {
+      color: var(--accent);
+      font-size: 0.65rem;
+      white-space: nowrap;
+    }
+
+    .preview-head { max-width: 900px; margin-bottom: clamp(1.4rem, 3vw, 2.2rem); }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: clamp(1.4rem, 3vw, 2.2rem);
+      color: var(--muted);
+      font-size: 0.68rem;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .crumb:hover { color: var(--accent); }
+
+    .preview-title {
+      margin: 0.45rem 0 0.9rem;
+      font-family: var(--display);
+      font-size: clamp(2.8rem, 7vw, 5.6rem);
+      font-weight: 700;
+      line-height: 0.86;
+      letter-spacing: -0.06em;
+    }
+
+    .preview-lede {
+      max-width: 62ch;
+      margin-bottom: 1rem;
+      color: var(--fg-dim);
+      font-size: 0.82rem;
+      line-height: 1.75;
+    }
+
+    .preview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.8rem;
+    }
+
+    .preview-meta .btn { min-height: 28px; padding: 0.4rem 0.75rem; font-size: 0.64rem; }
+
+    .mcp-grid,
+    .api-grid,
+    .switch-grid {
+      display: grid;
+      gap: 13px;
+    }
+
+    .mcp-grid { grid-template-columns: minmax(195px, 0.74fr) minmax(0, 1.26fr); }
+    .api-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .switch-grid { grid-template-columns: minmax(250px, 0.88fr) minmax(0, 1.12fr); }
+
+    .mcp-sidebar,
+    .mcp-main,
+    .api-pane,
+    .switch-panel,
+    .console-panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .mcp-main,
+    .api-pane,
+    .switch-panel { display: flex; flex-direction: column; }
+
+    .fs-list { display: flex; flex-direction: column; gap: 3px; padding: 6px; }
+
+    .file-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fg-dim);
+      font-size: 0.68rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .file-btn:hover { background: var(--bg-elev); color: var(--fg); }
+
+    .file-btn[aria-pressed="true"] {
+      border-color: var(--line-strong);
+      background: var(--bg-elev);
+      color: var(--fg);
+    }
+
+    .file-kind {
+      flex: 0 0 auto;
+      min-width: 28px;
+      padding: 1px 4px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--accent);
+      font-size: 0.53rem;
+      line-height: 1.45;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .tool-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tool-tab {
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.64rem;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .tool-tab:hover { border-color: var(--line-strong); color: var(--fg); }
+
+    .tool-tab[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #080808;
+      font-weight: 500;
+    }
+
+    .range-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.63rem;
+    }
+
+    .range-row label { display: inline-flex; align-items: center; gap: 6px; }
+
+    .range-row input {
+      width: 4.5rem;
+      height: 28px;
+      padding: 0 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--bg-elev);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+    }
+
+    .range-note { margin-left: auto; color: var(--muted); font-size: 0.59rem; }
+
+    .code-window {
+      flex: 1;
+      min-height: 280px;
+      max-height: 390px;
+      overflow: auto;
+      padding: 12px 14px;
+      color: var(--fg-dim);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      line-height: 1.65;
+      white-space: pre;
+      tab-size: 2;
+      scrollbar-width: thin;
+    }
+
+    .code-window:focus-visible { outline-offset: -3px; }
+
+    .mcp-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 12px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.59rem;
+    }
+
+    .api-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .endpoint-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .endpoint-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fg-dim);
+      font-size: 0.63rem;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .endpoint-btn:hover { border-color: var(--line-strong); color: var(--fg); }
+
+    .endpoint-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(91, 108, 255, 0.1);
+      color: var(--fg);
+    }
+
+    .endpoint-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .request-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg-soft);
+      font-size: 0.67rem;
+      white-space: nowrap;
+    }
+
+    .request-url { color: var(--fg); }
+    .request-url span { color: var(--muted); }
+    .request-auth { margin-left: auto; color: var(--muted); font-size: 0.58rem; }
+
+    .field-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 0.62rem;
+    }
+
+    .api-textarea {
+      width: 100%;
+      min-height: 124px;
+      resize: vertical;
+      padding: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--bg-elev);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    .api-textarea:disabled { opacity: 0.4; }
+
+    .api-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .api-hint {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 0.59rem;
+      line-height: 1.45;
+      text-align: right;
+    }
+
+    .response-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .response-meta { display: flex; align-items: center; gap: 8px; }
+
+    .status-badge {
+      padding: 3px 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--fg-dim);
+      font-size: 0.62rem;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .status-badge[data-kind="ok"] { border-color: var(--accent); color: var(--accent); }
+    .status-badge[data-kind="error"] { border-color: var(--negative); color: var(--negative); }
+    .latency { color: var(--muted); font-size: 0.59rem; white-space: nowrap; }
+
+    .api-response {
+      flex: 1;
+      min-height: 250px;
+      max-height: 340px;
+      overflow: auto;
+      padding: 12px 14px;
+      color: var(--fg-dim);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      tab-size: 2;
+      scrollbar-width: thin;
+    }
+
+    .api-response:focus-visible { outline-offset: -3px; }
+
+    .api-note {
+      padding: 8px 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.59rem;
+      line-height: 1.5;
+    }
+
+    .race-lanes { border-top: 1px solid var(--line); }
+
+    .lane {
+      display: grid;
+      grid-template-columns: minmax(8.2rem, 0.66fr) minmax(0, 2fr) minmax(5.6rem, 0.44fr);
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .lane-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+    .lane-name {
+      overflow: hidden;
+      color: var(--fg);
+      font-size: 0.71rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lane-thread { color: var(--muted); font-size: 0.57rem; }
+
+    .lane-track {
+      position: relative;
+      height: 34px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #0a0a0d;
+    }
+
+    .lane-track::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 7px;
+      background: repeating-linear-gradient(135deg, rgba(242, 240, 233, 0.62) 0 2px, transparent 2px 4px);
+    }
+
+    .lane-runway { position: absolute; inset: 0 1.35rem; }
+
+    .lane-rail {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: calc(var(--p, 0) * 1%);
+      height: 2px;
+      background: rgba(91, 108, 255, 0.48);
+      transform: translateY(-50%);
+      transition: width 0.09s linear;
+    }
+
+    .runner {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--p, 0) * 1%);
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      min-width: 2.2rem;
+      height: 1.38rem;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #080808;
+      font-size: 0.55rem;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      transform: translate(-50%, -50%);
+      transition: left 0.09s linear, background-color 0.2s ease;
+    }
+
+    .lane-state {
+      color: var(--muted);
+      font-size: 0.63rem;
+      line-height: 1.35;
+      text-align: right;
+    }
+
+    .lane[data-state="running"] .lane-state { color: var(--accent); }
+    .lane[data-state="finished"] .runner { background: var(--fg); }
+    .lane[data-state="finished"] .lane-state { color: var(--fg); }
+    .lane[data-state="interrupted"] .runner { background: var(--negative); }
+    .lane[data-state="interrupted"] .lane-rail { background: rgba(255, 139, 120, 0.45); }
+    .lane[data-state="interrupted"] .lane-state { color: var(--negative); }
+
+    .race-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding-top: 14px;
+    }
+
+    .race-status {
+      max-width: 56ch;
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 0.64rem;
+      line-height: 1.5;
+      text-align: right;
+    }
+
+    .race-result {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .result-title {
+      margin-bottom: 7px;
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .ranking { padding: 0; list-style: none; }
+
+    .ranking li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--fg-dim);
+      font-size: 0.65rem;
+      line-height: 1.5;
+    }
+
+    .ranking li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking li span:last-child { flex: 0 0 auto; color: var(--muted); }
+    .ranking li.is-out { color: var(--negative); }
+
+    .race-copy { color: var(--muted); font-size: 0.65rem; line-height: 1.7; }
+    .race-copy code { color: var(--fg-dim); }
+
+    .mode-options { display: flex; flex-direction: column; gap: 8px; }
+    .switch-panel { gap: 10px; padding: 12px; }
+
+    .mode-option {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--fg-dim);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .mode-option:hover:not(:disabled) { border-color: var(--line-strong); background: var(--bg-soft); }
+
+    .mode-option[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(91, 108, 255, 0.09);
+    }
+
+    .mode-option:disabled { cursor: default; opacity: 0.58; }
+
+    .mode-badge {
+      align-self: flex-start;
+      margin-bottom: 2px;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.55rem;
+      line-height: 1.35;
+    }
+
+    .mode-option.is-current .mode-badge { color: var(--fg); }
+    .mode-option[aria-pressed="true"]:not(.is-current) .mode-badge { border-color: var(--accent); color: var(--accent); }
+
+    .mode-title {
+      color: var(--fg);
+      font-family: var(--display);
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.035em;
+    }
+
+    .mode-desc { color: var(--muted); font-size: 0.64rem; line-height: 1.5; }
+    .mode-cmd { color: var(--fg-dim); font-size: 0.59rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+    .switch-route {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg-soft);
+      font-size: 0.64rem;
+    }
+
+    .route-label { color: var(--muted); }
+    .switch-route strong { color: var(--fg); font-weight: 500; }
+    .switch-route .arrow { color: var(--accent); }
+
+    .switch-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+
+    .switch-status {
+      min-height: 1.4em;
+      color: var(--muted);
+      font-size: 0.63rem;
+      line-height: 1.5;
+    }
+
+    .console-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.6rem;
+    }
+
+    .console-head span:last-child { color: var(--accent); }
+
+    .switch-log {
+      flex: 1;
+      min-height: 290px;
+      max-height: 360px;
+      overflow: auto;
+      padding: 12px 14px;
+      color: var(--fg-dim);
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+    }
+
+    .switch-log:focus-visible { outline-offset: -3px; }
+
+    .log-line { display: block; }
+    .log-cmd { color: var(--fg); }
+    .log-ok { color: var(--accent); }
+    .log-next { color: var(--fg); font-weight: 500; }
+    .log-info,
+    .log-muted { color: var(--muted); }
+    .log-step { color: var(--fg-dim); }
+
+    .console-note {
+      padding: 8px 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.59rem;
+      line-height: 1.5;
+    }
+
+    .noscript-note {
+      max-width: 56ch;
+      color: var(--fg-dim);
+      font-size: 0.82rem;
+      line-height: 1.7;
+    }
+
+    .noscript-note a { color: var(--accent); }
+
+    @media (max-width: 880px) {
+      .mcp-grid,
+      .api-grid,
+      .switch-grid { grid-template-columns: 1fr; }
+
+      .hub-grid { grid-template-columns: 1fr; }
+
+      .fs-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 820px) {
+      .sandbox-header {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .project-nav {
+        width: 100%;
+        min-width: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+
+      .project-nav::-webkit-scrollbar { display: none; }
+      .project-nav a { flex: 0 0 auto; }
+    }
+
+    @media (max-width: 600px) {
+      .lane {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px 10px;
+        padding: 12px 0;
+      }
+
+      .lane-id { grid-column: 1; grid-row: 1; }
+      .lane-state { grid-column: 2; grid-row: 1; align-self: center; }
+      .lane-track { grid-column: 1 / -1; grid-row: 2; }
+
+      .race-status { flex-basis: 100%; margin-left: 0; text-align: left; }
+      .race-result { grid-template-columns: 1fr; gap: 12px; }
+      .range-note { flex-basis: 100%; margin-left: 0; }
+    }
+
+    @media (max-width: 430px) {
+      .file-btn { font-size: 0.63rem; }
+      .tool-tab { font-size: 0.6rem; padding: 5px 8px; }
+      .endpoint-btn { padding: 6px; font-size: 0.6rem; }
+      .api-hint { flex-basis: 100%; margin-left: 0; text-align: left; }
+      .btn { padding: 0.55rem 0.85rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#sandbox-main">skip to content</a>
+
+  <header class="sandbox-header">
+    <a class="brand" href="../index.html#projects">dario mongardini <span class="brand-tail">/ sandbox</span></a>
+    <nav class="project-nav" aria-label="Sandbox previews">
+      <a href="sandbox.html" data-nav="all">all previews</a>
+      <a href="?project=file-reader-mcp" data-nav="file-reader-mcp">file-reader mcp</a>
+      <a href="?project=task-api" data-nav="task-api">task api</a>
+      <a href="?project=gara-cavalli" data-nav="gara-cavalli">gara cavalli</a>
+      <a href="?project=wsl-gns3-switch" data-nav="wsl-gns3-switch">wsl / gns3 switch</a>
+    </nav>
+  </header>
+
+  <main id="sandbox-main" class="sandbox-main" tabindex="-1">
+    <noscript>
+      <p class="noscript-note">these previews run in the browser with javascript. <a href="../index.html#projects">back to the projects</a>.</p>
+    </noscript>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const root = document.getElementById("sandbox-main");
+      const navLinks = [...document.querySelectorAll(".project-nav a")];
+      const metaDescription = document.querySelector('meta[name="description"]');
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const encoder = new TextEncoder();
+
+      const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+
+      const fmtBytes = (bytes) => bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} kB`;
+
+      const MCP_TOOLS = ["read_file", "read_file_range", "list_directory", "file_info"];
+
+      const MCP_FILES = {
+        "README.md": {
+          badge: "md",
+          kind: "text/markdown",
+          modified: "2026-05-20 14:02",
+          lines: [
+            "# file-reader mcp",
+            "",
+            "A small Model Context Protocol server for inspecting files over stdio.",
+            "",
+            "## Tools",
+            "",
+            "- read_file - read a UTF-8 file with size and mtime metadata",
+            "- read_file_range - read a numbered line range with open-ended bounds",
+            "- list_directory - recursive, indented directory listing",
+            "- file_info - size, timestamps, line count and encoding",
+            "",
+            "## Run",
+            "",
+            "    npm install",
+            "    npm run build",
+            "    node dist/index.js",
+            "",
+            "Every tool validates its input with zod and returns errors as structured",
+            "MCP results instead of crashing the process."
+          ]
+        },
+        "package.json": {
+          badge: "json",
+          kind: "application/json",
+          modified: "2026-05-19 18:40",
+          lines: [
+            "{",
+            '  "name": "file-reader-mcp",',
+            '  "version": "0.2.0",',
+            '  "type": "module",',
+            '  "bin": { "file-reader-mcp": "dist/index.js" },',
+            '  "scripts": {',
+            '    "build": "tsc",',
+            '    "start": "node dist/index.js"',
+            "  },",
+            '  "dependencies": {',
+            '    "@modelcontextprotocol/sdk": "^1.12.0",',
+            '    "zod": "^3.25.0"',
+            "  },",
+            '  "devDependencies": { "typescript": "^5.8.0" }',
+            "}"
+          ]
+        },
+        "src/index.ts": {
+          badge: "ts",
+          kind: "text/typescript",
+          modified: "2026-05-20 13:55",
+          lines: [
+            'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";',
+            'import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";',
+            'import { registerReadFile } from "./tools/readFile.js";',
+            'import { registerReadFileRange } from "./tools/readFileRange.js";',
+            'import { registerListDirectory } from "./tools/listDirectory.js";',
+            'import { registerFileInfo } from "./tools/fileInfo.js";',
+            "",
+            "const server = new McpServer({",
+            '  name: "file-reader-mcp",',
+            '  version: "0.2.0"',
+            "});",
+            "",
+            "registerReadFile(server);",
+            "registerReadFileRange(server);",
+            "registerListDirectory(server);",
+            "registerFileInfo(server);",
+            "",
+            "const transport = new StdioServerTransport();",
+            "await server.connect(transport);",
+            "",
+            'console.error("file-reader mcp ready on stdio");'
+          ]
+        },
+        "src/tools/readFile.ts": {
+          badge: "ts",
+          kind: "text/typescript",
+          modified: "2026-05-20 13:41",
+          lines: [
+            'import { z } from "zod";',
+            'import { readFile, stat } from "node:fs/promises";',
+            "",
+            "export const readFileShape = {",
+            '  path: z.string().min(1).describe("file to read"),',
+            '  encoding: z.enum(["utf8", "base64", "hex"]).default("utf8")',
+            "};",
+            "",
+            "export async function runReadFile(input) {",
+            "  const info = await stat(input.path);",
+            "  if (!info.isFile()) {",
+            "    return {",
+            "      isError: true,",
+            '      content: [{ type: "text", text: "path is not a file" }]',
+            "    };",
+            "  }",
+            "  const text = await readFile(input.path, input.encoding);",
+            "  return {",
+            "    content: [{",
+            '      type: "text",',
+            "      text: JSON.stringify({",
+            "        path: input.path,",
+            "        bytes: info.size,",
+            "        modified: info.mtime.toISOString(),",
+            "        encoding: input.encoding,",
+            "        text",
+            "      }, null, 2)",
+            "    }]",
+            "  };",
+            "}",
+            "",
+            "export function registerReadFile(server) {",
+            '  server.registerTool("read_file", {',
+            '    description: "Read a UTF-8 file with metadata",',
+            "    inputSchema: readFileShape",
+            "  }, runReadFile);",
+            "}"
+          ]
+        },
+        "logs/run.log": {
+          badge: "log",
+          kind: "text/plain",
+          modified: "2026-05-20 14:06",
+          lines: [
+            "2026-05-20T14:01:55Z stdio server starting",
+            "2026-05-20T14:01:55Z tools registered: read_file, read_file_range, list_directory, file_info",
+            "2026-05-20T14:02:08Z tools/call read_file path=README.md ok 1117 bytes",
+            "2026-05-20T14:02:14Z tools/call list_directory path=. recursive=true ok 15 entries",
+            "2026-05-20T14:02:21Z tools/call read_file_range path=src/index.ts start_line=8 end_line=17 ok",
+            "2026-05-20T14:02:30Z tools/call file_info path=package.json ok",
+            "2026-05-20T14:02:44Z tools/call read_file path=missing.txt isError=true",
+            "2026-05-20T14:02:44Z structured error returned; process still alive"
+          ]
+        },
+        "secrets/.env.example": {
+          badge: "env",
+          kind: "text/plain",
+          modified: "2026-05-18 09:12",
+          lines: [
+            "# copy to .env and adjust for your workspace",
+            "WORKSPACE_ROOT=./sandbox",
+            "MAX_READ_BYTES=262144",
+            "DEFAULT_ENCODING=utf8",
+            "LOG_LEVEL=info"
+          ]
+        }
+      };
+
+      const MCP_TREE = [
+        ".",
+        "├─ src/",
+        "│  ├─ index.ts                 1.0 kB",
+        "│  ├─ server.ts                2.3 kB",
+        "│  └─ tools/",
+        "│     ├─ readFile.ts           1.4 kB",
+        "│     ├─ readFileRange.ts      1.6 kB",
+        "│     ├─ listDirectory.ts      2.1 kB",
+        "│     ├─ fileInfo.ts           1.2 kB",
+        "│     └─ index.ts              0.4 kB",
+        "├─ logs/",
+        "│  └─ run.log                  0.6 kB",
+        "├─ package.json                0.5 kB",
+        "├─ tsconfig.json               0.5 kB",
+        "└─ README.md                   1.0 kB"
+      ].join("\n");
+
+      function renderMcp(container) {
+        container.innerHTML = `
+          <div class="demo-top">
+            <p class="demo-kicker">stdio server / four typed tools / virtual workspace</p>
+            <span class="status-chip">server ready</span>
+          </div>
+          <div class="mcp-grid">
+            <aside class="mcp-sidebar" aria-label="Virtual workspace files">
+              <div class="panel-label"><span>workspace / files</span><span>${Object.keys(MCP_FILES).length} files</span></div>
+              <div class="fs-list" id="mcp-files"></div>
+            </aside>
+            <section class="mcp-main" aria-label="Tool call and result">
+              <div class="tool-tabs" role="group" aria-label="MCP tools" id="mcp-tools"></div>
+              <div class="range-row" id="mcp-range" hidden>
+                <label for="mcp-from">start line</label>
+                <input id="mcp-from" type="number" min="1" value="1" inputmode="numeric">
+                <label for="mcp-to">end line</label>
+                <input id="mcp-to" type="number" min="1" value="6" inputmode="numeric">
+                <span class="range-note" id="mcp-range-note"></span>
+              </div>
+              <pre class="code-window" id="mcp-output" tabindex="0" aria-label="MCP tool call and result"></pre>
+              <div class="mcp-foot"><span>transport: stdio</span><span>errors return as structured results</span></div>
+            </section>
+          </div>
+        `;
+
+        const filesContainer = container.querySelector("#mcp-files");
+        const toolsContainer = container.querySelector("#mcp-tools");
+        const rangeRow = container.querySelector("#mcp-range");
+        const rangeNote = container.querySelector("#mcp-range-note");
+        const fromInput = container.querySelector("#mcp-from");
+        const toInput = container.querySelector("#mcp-to");
+        const output = container.querySelector("#mcp-output");
+        const state = { file: "README.md", tool: "read_file", from: 1, to: 6 };
+
+        const fileButtons = [];
+        const toolButtons = [];
+
+        function clampRange() {
+          const length = MCP_FILES[state.file].lines.length;
+          let from = Math.trunc(Number(fromInput.value));
+          let to = Math.trunc(Number(toInput.value));
+          if (!Number.isFinite(from)) from = state.from || 1;
+          if (!Number.isFinite(to)) to = from;
+          from = Math.min(Math.max(1, from), length);
+          to = Math.min(Math.max(from, to), length);
+          state.from = from;
+          state.to = to;
+          fromInput.max = String(length);
+          toInput.max = String(length);
+          fromInput.value = String(from);
+          toInput.value = String(to);
+          rangeNote.textContent = `${length} lines in file`;
+        }
+
+        function buildOutput() {
+          const file = MCP_FILES[state.file];
+          const content = file.lines.join("\n");
+          const totalBytes = encoder.encode(content).length;
+          let args;
+          let label;
+          let result;
+
+          if (state.tool === "read_file") {
+            args = { path: state.file };
+            result = content;
+            label = `${file.kind} / ${fmtBytes(totalBytes)} / ${file.lines.length} lines`;
+          } else if (state.tool === "read_file_range") {
+            const end = Math.min(state.to, file.lines.length);
+            args = { path: state.file, start_line: state.from, end_line: end };
+            result = file.lines.slice(state.from - 1, end).map((line, offset) => (
+              `${String(state.from + offset).padStart(3, " ")} | ${line}`
+            )).join("\n");
+            label = `text/plain / lines ${state.from}–${end} of ${file.lines.length}`;
+          } else if (state.tool === "list_directory") {
+            args = { path: ".", recursive: true };
+            result = MCP_TREE;
+            label = `directory tree / ${MCP_TREE.split("\n").length} entries`;
+          } else {
+            args = { path: state.file };
+            result = JSON.stringify({
+              path: state.file,
+              type: "file",
+              mime: file.kind,
+              size_bytes: totalBytes,
+              lines: file.lines.length,
+              modified: file.modified,
+              encoding: "utf-8"
+            }, null, 2);
+            label = `application/json / ${fmtBytes(encoder.encode(result).length)}`;
+          }
+
+          return `→ tools/call "${state.tool}"\n${JSON.stringify(args, null, 2)}\n\n← result / ${label}\n${result}`;
+        }
+
+        function sync() {
+          fileButtons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.file === state.file));
+          });
+          toolButtons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.tool === state.tool));
+          });
+          rangeRow.hidden = state.tool !== "read_file_range";
+          if (!rangeRow.hidden) clampRange();
+          output.textContent = buildOutput();
+          output.scrollTop = 0;
+        }
+
+        Object.entries(MCP_FILES).forEach(([path, file]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "file-btn";
+          button.dataset.file = path;
+          button.title = path;
+          button.setAttribute("aria-pressed", String(path === state.file));
+          const badge = document.createElement("span");
+          badge.className = "file-kind";
+          badge.textContent = file.badge;
+          const name = document.createElement("span");
+          name.className = "file-name";
+          name.textContent = path;
+          button.append(badge, name);
+          button.addEventListener("click", () => {
+            state.file = path;
+            clampRange();
+            sync();
+          });
+          filesContainer.appendChild(button);
+          fileButtons.push(button);
+        });
+
+        MCP_TOOLS.forEach((tool) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "tool-tab";
+          button.dataset.tool = tool;
+          button.setAttribute("aria-pressed", String(tool === state.tool));
+          button.textContent = tool;
+          button.addEventListener("click", () => {
+            state.tool = tool;
+            sync();
+          });
+          toolsContainer.appendChild(button);
+          toolButtons.push(button);
+        });
+
+        fromInput.addEventListener("input", () => {
+          clampRange();
+          output.textContent = buildOutput();
+        });
+        toInput.addEventListener("input", () => {
+          clampRange();
+          output.textContent = buildOutput();
+        });
+
+        sync();
+      }
+
+      function renderApi(container) {
+        container.innerHTML = `
+          <div class="demo-top">
+            <p class="demo-kicker">rest client / php + mysql shape / in-memory simulation</p>
+            <span class="status-chip" id="api-session">session: guest</span>
+          </div>
+          <div class="api-grid">
+            <section class="api-pane" aria-label="Request builder">
+              <div class="panel-label"><span>request</span><span>json / http</span></div>
+              <div class="api-body">
+                <div>
+                  <span class="field-label" id="api-endpoints-label">endpoint</span>
+                  <div class="endpoint-list" id="api-endpoints" role="group" aria-labelledby="api-endpoints-label"></div>
+                </div>
+                <div class="request-line" id="api-request-line"></div>
+                <div id="api-body-field">
+                  <label class="field-label" for="api-body">request body / json</label>
+                  <textarea class="api-textarea" id="api-body" spellcheck="false" aria-describedby="api-hint"></textarea>
+                </div>
+                <div class="api-actions">
+                  <button type="button" class="btn btn-solid" id="api-send">send request <span aria-hidden="true">↗</span></button>
+                  <button type="button" class="btn" id="api-reset">reset demo</button>
+                  <span class="api-hint" id="api-hint">prefilled demo user: demo@example.com / secret123</span>
+                </div>
+              </div>
+            </section>
+            <section class="api-pane" aria-label="Response">
+              <div class="response-head">
+                <div class="response-meta">
+                  <span class="demo-kicker">response</span>
+                  <span class="status-badge" id="api-status" data-kind="idle">idle</span>
+                </div>
+                <span class="latency" id="api-latency">— ms</span>
+              </div>
+              <pre class="api-response" id="api-response" tabindex="0" aria-label="API response JSON" aria-live="polite"></pre>
+              <p class="api-note">simulated locally. no request leaves this page; state resets on reload.</p>
+            </section>
+          </div>
+        `;
+
+        const endpointList = container.querySelector("#api-endpoints");
+        const requestLine = container.querySelector("#api-request-line");
+        const bodyField = container.querySelector("#api-body-field");
+        const bodyInput = container.querySelector("#api-body");
+        const sendButton = container.querySelector("#api-send");
+        const resetButton = container.querySelector("#api-reset");
+        const sessionChip = container.querySelector("#api-session");
+        const statusBadge = container.querySelector("#api-status");
+        const latencyElement = container.querySelector("#api-latency");
+        const responseElement = container.querySelector("#api-response");
+
+        let users = new Map();
+        let tasks = [];
+        let nextId = 1;
+        let token = null;
+        let sessionUser = null;
+        let tokenCounter = 0;
+        let active = "register";
+        const endpointButtons = [];
+
+        const targetId = () => (tasks.length ? tasks[0].id : 1);
+        const resolvePath = (definition) => (
+          typeof definition.path === "function" ? definition.path() : definition.path
+        );
+
+        const endpoints = {
+          register: {
+            method: "POST",
+            path: "/register",
+            needsBody: true,
+            defaultBody: '{\n  "name": "Demo User",\n  "email": "demo@example.com",\n  "password": "secret123"\n}'
+          },
+          login: {
+            method: "POST",
+            path: "/login",
+            needsBody: true,
+            defaultBody: '{\n  "email": "demo@example.com",\n  "password": "secret123"\n}'
+          },
+          list: {
+            method: "GET",
+            path: "/tasks",
+            needsBody: false
+          },
+          create: {
+            method: "POST",
+            path: "/tasks",
+            needsBody: true,
+            defaultBody: '{\n  "title": "ship the sandbox preview"\n}'
+          },
+          update: {
+            method: "PUT",
+            path: () => `/tasks/${targetId()}`,
+            pathLabel: "/tasks/{id}",
+            needsBody: true,
+            defaultBody: '{\n  "done": true\n}'
+          },
+          remove: {
+            method: "DELETE",
+            path: () => `/tasks/${targetId()}`,
+            pathLabel: "/tasks/{id}",
+            needsBody: false
+          }
+        };
+
+        const endpointOrder = ["register", "login", "list", "create", "update", "remove"];
+        const statusText = {
+          200: "OK",
+          201: "Created",
+          400: "Bad Request",
+          401: "Unauthorized",
+          404: "Not Found",
+          409: "Conflict",
+          422: "Unprocessable Entity"
+        };
+
+        function ok(status, body) {
+          return { status, body };
+        }
+
+        function fail(status, error, message) {
+          return { status, body: { error, message } };
+        }
+
+        function newToken() {
+          tokenCounter += 1;
+          return `tok_${String(tokenCounter).padStart(3, "0")}`;
+        }
+
+        function initialTasks() {
+          return [
+            { id: 1, title: "wire the contact form", done: true },
+            { id: 2, title: "write the sandbox preview", done: false }
+          ];
+        }
+
+        function initState() {
+          users = new Map();
+          tasks = initialTasks();
+          nextId = 3;
+          token = null;
+          sessionUser = null;
+          tokenCounter = 0;
+          updateSession();
+        }
+
+        function updateSession() {
+          sessionChip.textContent = sessionUser ? `session: ${sessionUser.email}` : "session: guest";
+        }
+
+        function updateRequestLine() {
+          const definition = endpoints[active];
+          requestLine.textContent = "";
+
+          const method = document.createElement("span");
+          method.className = `method ${definition.method.toLowerCase()}`;
+          method.textContent = definition.method;
+
+          const url = document.createElement("span");
+          url.className = "request-url";
+          const host = document.createElement("span");
+          host.textContent = "http://sandbox.local";
+          url.append(host, document.createTextNode(resolvePath(definition)));
+
+          const auth = document.createElement("span");
+          auth.className = "request-auth";
+          auth.textContent = token ? "authorization: bearer" : "no authorization";
+
+          requestLine.append(method, url, auth);
+        }
+
+        function setResponse(kind, text, latency, payload) {
+          statusBadge.dataset.kind = kind;
+          statusBadge.textContent = text;
+          latencyElement.textContent = latency;
+          responseElement.textContent = JSON.stringify(payload, null, 2);
+          responseElement.scrollTop = 0;
+        }
+
+        function selectEndpoint(id) {
+          active = id;
+          endpointButtons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.endpoint === id));
+          });
+          const definition = endpoints[id];
+          bodyField.hidden = !definition.needsBody;
+          bodyInput.disabled = !definition.needsBody;
+          bodyInput.value = definition.needsBody ? definition.defaultBody : "";
+          updateRequestLine();
+        }
+
+        function parseBody(raw) {
+          if (!raw.trim()) return { value: {} };
+          try {
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+              return { error: fail(400, "invalid_json", "request body must be a JSON object") };
+            }
+            return { value: parsed };
+          } catch (error) {
+            return { error: fail(400, "invalid_json", "request body must be valid JSON") };
+          }
+        }
+
+        function dispatch(id, rawBody) {
+          const definition = endpoints[id];
+          if (["list", "create", "update", "remove"].includes(id) && !token) {
+            return fail(401, "unauthorized", "send POST /register or POST /login first");
+          }
+
+          if (id === "register") {
+            const parsed = parseBody(rawBody);
+            if (parsed.error) return parsed.error;
+            const { name, email, password } = parsed.value;
+            if (typeof name !== "string" || name.trim().length < 2) {
+              return fail(422, "validation_error", "name must be at least 2 characters");
+            }
+            if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+              return fail(422, "validation_error", "a valid email is required");
+            }
+            if (typeof password !== "string" || password.length < 6) {
+              return fail(422, "weak_password", "password must be at least 6 characters");
+            }
+            const normalizedEmail = email.trim().toLowerCase();
+            if (users.has(normalizedEmail)) {
+              return fail(409, "email_taken", "that email is already registered");
+            }
+            const user = { id: users.size + 1, name: name.trim(), email: normalizedEmail };
+            users.set(normalizedEmail, { ...user, password });
+            sessionUser = user;
+            token = newToken();
+            updateSession();
+            updateRequestLine();
+            return ok(201, { user, token });
+          }
+
+          if (id === "login") {
+            const parsed = parseBody(rawBody);
+            if (parsed.error) return parsed.error;
+            const { email, password } = parsed.value;
+            if (typeof email !== "string" || typeof password !== "string") {
+              return fail(422, "validation_error", "email and password are required");
+            }
+            const record = users.get(email.trim().toLowerCase());
+            if (!record || record.password !== password) {
+              return fail(401, "invalid_credentials", "email or password is incorrect");
+            }
+            sessionUser = { id: record.id, name: record.name, email: record.email };
+            token = newToken();
+            updateSession();
+            updateRequestLine();
+            return ok(200, { user: sessionUser, token });
+          }
+
+          if (id === "list") {
+            return ok(200, { count: tasks.length, tasks: tasks.map((task) => ({ ...task })) });
+          }
+
+          if (id === "create") {
+            const parsed = parseBody(rawBody);
+            if (parsed.error) return parsed.error;
+            const { title } = parsed.value;
+            if (typeof title !== "string" || !title.trim()) {
+              return fail(422, "validation_error", "title is required");
+            }
+            const task = { id: nextId, title: title.trim(), done: false };
+            nextId += 1;
+            tasks.push(task);
+            return ok(201, { task: { ...task } });
+          }
+
+          const match = resolvePath(definition).match(/\/tasks\/(\d+)$/);
+          const taskId = match ? Number(match[1]) : 0;
+
+          if (id === "update") {
+            const parsed = parseBody(rawBody);
+            if (parsed.error) return parsed.error;
+            const changes = parsed.value;
+            if (changes.title === undefined && changes.done === undefined) {
+              return fail(422, "validation_error", "provide title and/or done");
+            }
+            if (changes.title !== undefined && (typeof changes.title !== "string" || !changes.title.trim())) {
+              return fail(422, "validation_error", "title must be a non-empty string");
+            }
+            if (changes.done !== undefined && typeof changes.done !== "boolean") {
+              return fail(422, "validation_error", "done must be a boolean");
+            }
+            const task = tasks.find((item) => item.id === taskId);
+            if (!task) return fail(404, "not_found", `task ${taskId} does not exist`);
+            if (changes.title !== undefined) task.title = changes.title.trim();
+            if (changes.done !== undefined) task.done = changes.done;
+            return ok(200, { task: { ...task } });
+          }
+
+          if (id === "remove") {
+            const index = tasks.findIndex((item) => item.id === taskId);
+            if (index === -1) return fail(404, "not_found", `task ${taskId} does not exist`);
+            tasks.splice(index, 1);
+            return ok(200, { deleted: taskId, remaining: tasks.length });
+          }
+
+          return fail(404, "not_found", "unknown endpoint");
+        }
+
+        endpointOrder.forEach((id) => {
+          const definition = endpoints[id];
+          const label = definition.pathLabel || definition.path;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "endpoint-btn";
+          button.dataset.endpoint = id;
+          button.title = `${definition.method} ${label}`;
+          button.setAttribute("aria-pressed", "false");
+
+          const method = document.createElement("span");
+          method.className = `method ${definition.method.toLowerCase()}`;
+          method.textContent = definition.method;
+
+          const path = document.createElement("span");
+          path.className = "endpoint-path";
+          path.textContent = label;
+
+          button.append(method, path);
+          button.addEventListener("click", () => selectEndpoint(id));
+          endpointList.appendChild(button);
+          endpointButtons.push(button);
+        });
+
+        sendButton.addEventListener("click", () => {
+          const definition = endpoints[active];
+          const raw = definition.needsBody ? bodyInput.value : "";
+          const result = dispatch(active, raw);
+          const path = resolvePath(definition);
+          const latency = 11 + ((path.length * 7 + raw.length * 3 + result.status) % 37);
+          setResponse(
+            result.status < 400 ? "ok" : "error",
+            `${result.status} ${statusText[result.status] || ""}`.trim(),
+            `simulated ${latency} ms`,
+            result.body
+          );
+          updateRequestLine();
+        });
+
+        resetButton.addEventListener("click", () => {
+          initState();
+          selectEndpoint("register");
+          setResponse("idle", "idle", "— ms", {
+            message: "demo reset. send POST /register or POST /login, then call /tasks."
+          });
+        });
+
+        initState();
+        selectEndpoint("register");
+        setResponse("idle", "idle", "— ms", {
+          message: "choose an endpoint, edit the body if needed, then send the request."
+        });
+      }
+
+      function renderRace(container) {
+        const names = ["lampo", "freccia", "nuvola", "scheggia", "tuono"];
+
+        container.innerHTML = `
+          <div class="demo-top">
+            <p class="demo-kicker">java threads / countdown latch / copy-on-write ranking</p>
+            <span class="status-chip" id="race-latch">latch closed · 5 waiting</span>
+          </div>
+          <div class="race-lanes" id="race-lanes"></div>
+          <div class="race-controls">
+            <button type="button" class="btn btn-solid" id="race-start">start race</button>
+            <button type="button" class="btn" id="race-reset">reset</button>
+            <p class="race-status" id="race-status" role="status">5 threads waiting on the starting latch.</p>
+          </div>
+          <div class="race-result" id="race-result" hidden>
+            <div>
+              <h3 class="result-title">finish order</h3>
+              <ol class="ranking" id="race-ranking"></ol>
+            </div>
+            <div>
+              <h3 class="result-title">classifica.txt</h3>
+              <p class="race-copy">All runners waited on one <code>CountDownLatch</code>, then moved in their own thread. One was interrupted mid-race; the <code>catch</code> block handled it while the others kept going. Finishing places are collected in a <code>CopyOnWriteArrayList</code> and written to <code>classifica.txt</code>.</p>
+            </div>
+          </div>
+        `;
+
+        const lanesContainer = container.querySelector("#race-lanes");
+        const latchChip = container.querySelector("#race-latch");
+        const statusElement = container.querySelector("#race-status");
+        const startButton = container.querySelector("#race-start");
+        const resetButton = container.querySelector("#race-reset");
+        const result = container.querySelector("#race-result");
+        const ranking = container.querySelector("#race-ranking");
+
+        lanesContainer.innerHTML = names.map((name, index) => `
+          <div class="lane" data-lane="${index}" data-state="ready" role="group" aria-label="thread-${index + 1} ${name}" style="--p: 0">
+            <div class="lane-id">
+              <span class="lane-name">${name}</span>
+              <span class="lane-thread">thread-${index + 1} / run()</span>
+            </div>
+            <div class="lane-track" aria-hidden="true">
+              <div class="lane-runway">
+                <span class="lane-rail"></span>
+                <span class="runner">T${index + 1}</span>
+              </div>
+            </div>
+            <span class="lane-state">ready</span>
+          </div>
+        `).join("");
+
+        const laneElements = [...lanesContainer.querySelectorAll(".lane")];
+        const laneStates = laneElements.map((lane) => lane.querySelector(".lane-state"));
+
+        let racers = [];
+        let timer = 0;
+        let running = false;
+        let raceDone = false;
+        let finishedCount = 0;
+        let interruptIndex = 0;
+        let interruptAt = 50;
+
+        function createRacers() {
+          return names.map((name, index) => ({
+            index,
+            id: index + 1,
+            name,
+            progress: 0,
+            state: "ready",
+            finished: false,
+            interrupted: false,
+            order: 0,
+            steps: 0,
+            speed: 1
+          }));
+        }
+
+        function updateLane(racer) {
+          const lane = laneElements[racer.index];
+          lane.style.setProperty("--p", racer.progress.toFixed(2));
+          lane.dataset.state = racer.state;
+          if (racer.state === "finished") {
+            laneStates[racer.index].textContent = `finished #${racer.order}`;
+          } else if (racer.state === "interrupted") {
+            laneStates[racer.index].textContent = `interrupted at ${Math.round(racer.progress)}%`;
+          } else {
+            laneStates[racer.index].textContent = racer.state;
+          }
+        }
+
+        function resetRace() {
+          window.clearInterval(timer);
+          timer = 0;
+          running = false;
+          raceDone = false;
+          finishedCount = 0;
+          racers = createRacers();
+          racers.forEach(updateLane);
+          result.hidden = true;
+          ranking.textContent = "";
+          startButton.disabled = false;
+          startButton.textContent = "start race";
+          latchChip.textContent = "latch closed · 5 waiting";
+          statusElement.textContent = "5 threads waiting on the starting latch.";
+        }
+
+        function renderRanking() {
+          ranking.textContent = "";
+          const finishers = racers
+            .filter((racer) => racer.finished)
+            .sort((a, b) => a.order - b.order);
+          finishers.forEach((racer) => {
+            const item = document.createElement("li");
+            const label = document.createElement("span");
+            label.textContent = `${racer.order}. ${racer.name}`;
+            const detail = document.createElement("span");
+            detail.textContent = `thread-${racer.id} · ${racer.steps} steps`;
+            item.append(label, detail);
+            ranking.appendChild(item);
+          });
+          const interrupted = racers.find((racer) => racer.interrupted);
+          if (interrupted) {
+            const item = document.createElement("li");
+            item.className = "is-out";
+            const label = document.createElement("span");
+            label.textContent = `— ${interrupted.name}`;
+            const detail = document.createElement("span");
+            detail.textContent = `interrupted at ${Math.round(interrupted.progress)}%`;
+            item.append(label, detail);
+            ranking.appendChild(item);
+          }
+        }
+
+        function finishRace() {
+          if (raceDone) return;
+          running = false;
+          raceDone = true;
+          window.clearInterval(timer);
+          timer = 0;
+          startButton.disabled = false;
+          startButton.textContent = "run again";
+          latchChip.textContent = "latch open · complete";
+          statusElement.textContent = `${finishedCount} finished, 1 interrupted — the catch block kept the race alive.`;
+          renderRanking();
+          result.hidden = false;
+        }
+
+        function stepRace() {
+          if (!running) return;
+          for (const racer of racers) {
+            if (racer.finished || racer.interrupted) continue;
+
+            if (racer.index === interruptIndex && racer.progress >= interruptAt) {
+              racer.interrupted = true;
+              racer.state = "interrupted";
+              updateLane(racer);
+              statusElement.textContent = `thread-${racer.id} / ${racer.name} was interrupted at ${Math.round(racer.progress)}% — catch block handled it.`;
+              continue;
+            }
+
+            racer.steps += 1;
+            racer.progress = Math.min(100, racer.progress + (1.5 + Math.random() * 1.9) * racer.speed);
+
+            if (racer.progress >= 100) {
+              racer.finished = true;
+              racer.order = finishedCount + 1;
+              finishedCount = racer.order;
+              racer.state = "finished";
+            } else {
+              racer.state = "running";
+            }
+            updateLane(racer);
+          }
+
+          if (racers.every((racer) => racer.finished || racer.interrupted)) finishRace();
+        }
+
+        function startRace() {
+          if (running) return;
+          if (raceDone) resetRace();
+
+          running = true;
+          raceDone = false;
+          finishedCount = 0;
+          interruptIndex = Math.floor(Math.random() * racers.length);
+          interruptAt = 34 + Math.random() * 26;
+
+          racers.forEach((racer) => {
+            racer.speed = 0.86 + Math.random() * 0.34;
+            racer.state = "running";
+            updateLane(racer);
+          });
+
+          startButton.disabled = true;
+          startButton.textContent = "running…";
+          latchChip.textContent = "latch open · 5 running";
+          statusElement.textContent = "starting gate released — 5 threads running in parallel.";
+
+          if (motionQuery.matches) {
+            let guard = 0;
+            while (running && guard < 400) {
+              stepRace();
+              guard += 1;
+            }
+          } else {
+            timer = window.setInterval(stepRace, 85);
+          }
+        }
+
+        startButton.addEventListener("click", startRace);
+        resetButton.addEventListener("click", resetRace);
+
+        resetRace();
+        return () => window.clearInterval(timer);
+      }
+
+      const SWITCH_MODES = {
+        wsl: {
+          label: "WSL2 + Docker",
+          desc: "Hyper-V launch type is auto. The WSL2 kernel and Docker Desktop start normally.",
+          cmd: "bcdedit /set hypervisorlaunchtype auto"
+        },
+        gns3: {
+          label: "GNS3 / VMware",
+          desc: "Hyper-V launch type is off so VMware can run the GNS3 VM without a conflict.",
+          cmd: "bcdedit /set hypervisorlaunchtype off"
+        }
+      };
+
+      const SWITCH_INITIAL_LOG = [
+        { kind: "info", text: "Windows PowerShell / elevated / simulated preview" },
+        { kind: "cmd", text: "PS C:\\tools\\wsl-gns3-switch> .\\switch-environment.ps1" },
+        { kind: "info", text: "menu: [1] WSL2 + Docker   [2] GNS3 VM   [q] quit" },
+        { kind: "muted", text: "waiting for a target environment…" }
+      ];
+
+      const SWITCH_SCRIPTS = {
+        gns3: [
+          { kind: "cmd", text: "PS C:\\tools\\wsl-gns3-switch> .\\switch-environment.ps1" },
+          { kind: "step", text: "[check] administrator elevation ............ ok" },
+          { kind: "step", text: "[check] current hypervisorlaunchtype ....... auto" },
+          { kind: "step", text: "[step]  disabling Hyper-V launch type" },
+          { kind: "cmd", text: "PS> bcdedit /set hypervisorlaunchtype off" },
+          { kind: "ok", text: "[ok]    hypervisorlaunchtype = off" },
+          { kind: "step", text: "[step]  stopping WSL2 / Docker services (simulated)" },
+          { kind: "info", text: "[info]  preview only — no Windows settings were touched" },
+          { kind: "ok", text: "[done]  GNS3 / VMware mode staged" },
+          { kind: "next", text: "[next]  restart Windows, then start the GNS3 VM" }
+        ],
+        wsl: [
+          { kind: "cmd", text: "PS C:\\tools\\wsl-gns3-switch> .\\switch-environment.ps1" },
+          { kind: "step", text: "[check] administrator elevation ............ ok" },
+          { kind: "step", text: "[check] current hypervisorlaunchtype ....... off" },
+          { kind: "step", text: "[step]  enabling Hyper-V launch type" },
+          { kind: "cmd", text: "PS> bcdedit /set hypervisorlaunchtype auto" },
+          { kind: "ok", text: "[ok]    hypervisorlaunchtype = auto" },
+          { kind: "step", text: "[step]  checking VirtualMachinePlatform + WSL features" },
+          { kind: "ok", text: "[ok]    required features already enabled" },
+          { kind: "info", text: "[info]  preview only — no Windows settings were touched" },
+          { kind: "ok", text: "[done]  WSL2 + Docker mode staged" },
+          { kind: "next", text: "[next]  restart Windows, then run: wsl --status" }
+        ]
+      };
+
+      function renderSwitch(container) {
+        container.innerHTML = `
+          <div class="demo-top">
+            <p class="demo-kicker">environment switch / elevated powershell / browser simulation</p>
+            <span class="status-chip">preview only</span>
+          </div>
+          <div class="switch-grid">
+            <section class="switch-panel" aria-label="Target environment">
+              <div class="mode-options" id="switch-options"></div>
+              <div class="switch-route">
+                <span class="route-label">route</span>
+                <strong id="switch-from">WSL2 + Docker</strong>
+                <span class="arrow" aria-hidden="true">→</span>
+                <strong id="switch-to">GNS3 / VMware</strong>
+              </div>
+              <div class="switch-actions">
+                <button type="button" class="btn btn-solid" id="switch-run">run switch</button>
+                <button type="button" class="btn" id="switch-reset">reset</button>
+              </div>
+              <p class="switch-status" id="switch-status" role="status">ready / simulated, nothing on your machine changes.</p>
+            </section>
+            <section class="console-panel" aria-label="Simulated PowerShell output">
+              <div class="console-head"><span>windows powershell / elevated</span><span>simulation</span></div>
+              <pre class="switch-log" id="switch-log" tabindex="0" aria-label="Simulated PowerShell output"></pre>
+              <p class="console-note">browser simulation only. the real helper runs from an elevated PowerShell session and needs a restart to apply either mode.</p>
+            </section>
+          </div>
+        `;
+
+        const optionHost = container.querySelector("#switch-options");
+        const fromLabel = container.querySelector("#switch-from");
+        const toLabel = container.querySelector("#switch-to");
+        const runButton = container.querySelector("#switch-run");
+        const resetButton = container.querySelector("#switch-reset");
+        const statusElement = container.querySelector("#switch-status");
+        const logElement = container.querySelector("#switch-log");
+        const cards = {};
+
+        let current = "wsl";
+        let target = "gns3";
+        let busy = false;
+        let justCompleted = false;
+        let timers = [];
+
+        Object.entries(SWITCH_MODES).forEach(([key, mode]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "mode-option";
+          button.dataset.mode = key;
+
+          const badge = document.createElement("span");
+          badge.className = "mode-badge";
+          const title = document.createElement("span");
+          title.className = "mode-title";
+          title.textContent = mode.label;
+          const description = document.createElement("span");
+          description.className = "mode-desc";
+          description.textContent = mode.desc;
+          const command = document.createElement("span");
+          command.className = "mode-cmd";
+          command.textContent = mode.cmd;
+
+          button.append(badge, title, description, command);
+          button.addEventListener("click", () => {
+            if (busy) return;
+            target = key;
+            justCompleted = false;
+            statusElement.textContent = target === current
+              ? "target is already the active environment."
+              : `target set: ${SWITCH_MODES[target].label} — press run switch.`;
+            updateUI();
+          });
+
+          optionHost.appendChild(button);
+          cards[key] = { button, badge };
+        });
+
+        function clearTimers() {
+          timers.forEach((id) => window.clearTimeout(id));
+          timers = [];
+        }
+
+        function appendLog(entry) {
+          const line = document.createElement("span");
+          line.className = `log-line log-${entry.kind}`;
+          line.textContent = entry.text;
+          logElement.appendChild(line);
+          logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function updateUI() {
+          Object.entries(cards).forEach(([key, card]) => {
+            const isCurrent = key === current;
+            const isTarget = key === target;
+            card.button.classList.toggle("is-current", isCurrent);
+            card.button.setAttribute("aria-pressed", String(isTarget));
+            card.badge.textContent = isCurrent && isTarget
+              ? "current · selected"
+              : isCurrent
+                ? "current"
+                : isTarget
+                  ? "target"
+                  : "select";
+            card.button.disabled = busy;
+          });
+
+          fromLabel.textContent = SWITCH_MODES[current].label;
+          toLabel.textContent = SWITCH_MODES[target].label;
+
+          const same = current === target;
+          runButton.disabled = busy || same;
+          runButton.textContent = busy
+            ? "switching…"
+            : same
+              ? (justCompleted ? "switch complete" : "already active")
+              : "run switch";
+        }
+
+        function finishSwitch() {
+          clearTimers();
+          busy = false;
+          current = target;
+          justCompleted = true;
+          updateUI();
+          statusElement.textContent = `${SWITCH_MODES[current].label} staged — restart Windows to apply.`;
+        }
+
+        function runSwitch() {
+          if (busy || target === current) return;
+          clearTimers();
+          busy = true;
+          justCompleted = false;
+          updateUI();
+          statusElement.textContent = "running the simulated switch steps…";
+          logElement.textContent = "";
+
+          const script = SWITCH_SCRIPTS[target];
+          if (motionQuery.matches) {
+            script.forEach(appendLog);
+            finishSwitch();
+            return;
+          }
+
+          script.forEach((entry, index) => {
+            const id = window.setTimeout(() => {
+              appendLog(entry);
+              if (index === script.length - 1) finishSwitch();
+            }, 40 + index * 165);
+            timers.push(id);
+          });
+        }
+
+        function resetDemo() {
+          clearTimers();
+          busy = false;
+          current = "wsl";
+          target = "gns3";
+          justCompleted = false;
+          logElement.textContent = "";
+          SWITCH_INITIAL_LOG.forEach(appendLog);
+          updateUI();
+          statusElement.textContent = "ready / simulated, nothing on your machine changes.";
+        }
+
+        runButton.addEventListener("click", runSwitch);
+        resetButton.addEventListener("click", resetDemo);
+
+        resetDemo();
+        return () => clearTimers();
+      }
+
+      const PROJECTS = {
+        "file-reader-mcp": {
+          num: "01",
+          kicker: "developer tools / typescript",
+          title: "file-reader mcp",
+          summary: "the real MCP server exposes read_file, read_file_range, list_directory and file_info over stdio. this preview runs the same tool shapes against a virtual workspace.",
+          tags: ["typescript", "mcp", "zod", "node.js"],
+          repo: "https://github.com/mx101001/MCP",
+          render: renderMcp
+        },
+        "task-api": {
+          num: "02",
+          kicker: "web service / php",
+          title: "task api",
+          summary: "the PHP task API registers users, logs them in and manages tasks through JSON routes. this client simulates those endpoints in memory, including auth, validation and errors.",
+          tags: ["php", "mysql", "rest", "json"],
+          repo: "https://github.com/mx101001/web-service-php",
+          render: renderApi
+        },
+        "gara-cavalli": {
+          num: "03",
+          kicker: "concurrency lab / java",
+          title: "gara cavalli",
+          summary: "a five-thread Java horse race built around a start latch, one deliberate interruption and a concurrent leaderboard written to classifica.txt.",
+          tags: ["java", "threads", "concurrency"],
+          repo: "https://github.com/mx101001/GaraCavalli",
+          render: renderRace
+        },
+        "wsl-gns3-switch": {
+          num: "04",
+          kicker: "networking utility / powershell",
+          title: "wsl / gns3 switch",
+          summary: "a PowerShell helper for machines where WSL2 and the GNS3 VM cannot run together. this preview walks through the switch without touching your system.",
+          tags: ["powershell", "wsl2", "gns3", "hyper-v"],
+          repo: "https://github.com/mx101001/disable-hyper-v-to-make-gns3-work",
+          render: renderSwitch
+        }
+      };
+
+      let activeCleanup = null;
+
+      function cleanupActive() {
+        if (typeof activeCleanup === "function") activeCleanup();
+        activeCleanup = null;
+      }
+
+      function setActiveNav(id) {
+        let activeLink = null;
+        navLinks.forEach((link) => {
+          if (link.dataset.nav === id) {
+            link.setAttribute("aria-current", "page");
+            activeLink = link;
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+
+        const nav = activeLink?.parentElement;
+        if (nav && nav.scrollWidth > nav.clientWidth) {
+          const navRect = nav.getBoundingClientRect();
+          const linkRect = activeLink.getBoundingClientRect();
+          const centered = nav.scrollLeft + (linkRect.left - navRect.left) - (nav.clientWidth - linkRect.width) / 2;
+          nav.scrollLeft = Math.max(0, Math.min(centered, nav.scrollWidth - nav.clientWidth));
+        }
+      }
+
+      function renderHub() {
+        cleanupActive();
+        document.title = "Sandbox — Dario Mongardini";
+        metaDescription.setAttribute("content", "Four browser-side interactive previews by Dario Mongardini: file-reader MCP, task API, Gara Cavalli threads and the WSL/GNS3 switch.");
+        setActiveNav("all");
+
+        const cards = Object.entries(PROJECTS).map(([id, project]) => `
+          <a class="hub-card" href="?project=${esc(id)}">
+            <div class="hub-card-top">
+              <span class="hub-num">${esc(project.num)} / 04</span>
+              <span class="hub-kicker">${esc(project.kicker)}</span>
+            </div>
+            <h2 class="hub-card-title">${esc(project.title)}</h2>
+            <p class="hub-summary">${esc(project.summary)}</p>
+            <div class="hub-card-foot">
+              <ul class="tags" aria-label="Technologies">${project.tags.map((tag) => `<li>${esc(tag)}</li>`).join("")}</ul>
+              <span class="hub-open">open preview <span aria-hidden="true">↗</span></span>
+            </div>
+          </a>
+        `).join("");
+
+        root.innerHTML = `
+          <div class="hub-hero">
+            <p class="eyebrow">sandbox / four public builds, running in your browser</p>
+            <h1 class="hub-title">small systems,<br>poked live<span class="accent">.</span></h1>
+            <p class="hub-lede">browser-side previews of the file-reader MCP server, the task API, the horse-race threads and the WSL/GNS3 switch. simulated locally: no installs, no network calls, nothing to break.</p>
+          </div>
+          <div class="hub-grid">${cards}</div>
+        `;
+      }
+
+      function renderProject(id) {
+        cleanupActive();
+        const project = PROJECTS[id];
+        document.title = `${project.title} — sandbox — Dario Mongardini`;
+        metaDescription.setAttribute("content", project.summary);
+        setActiveNav(id);
+
+        root.innerHTML = `
+          <div class="preview-head">
+            <a class="crumb" href="sandbox.html"><span aria-hidden="true">←</span> all previews</a>
+            <p class="eyebrow">${esc(project.num)} / 04 · ${esc(project.kicker)} · browser simulation</p>
+            <h1 class="preview-title">${esc(project.title)}</h1>
+            <p class="preview-lede">${esc(project.summary)}</p>
+            <div class="preview-meta">
+              <ul class="tags" aria-label="Technologies">${project.tags.map((tag) => `<li>${esc(tag)}</li>`).join("")}</ul>
+              <a class="btn" href="${esc(project.repo)}" target="_blank" rel="noopener">repository <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div id="demo-root" class="demo-shell"></div>
+        `;
+
+        const demoRoot = document.getElementById("demo-root");
+        activeCleanup = project.render(demoRoot) || null;
+      }
+
+      const requested = new URLSearchParams(window.location.search).get("project");
+      if (requested && Object.prototype.hasOwnProperty.call(PROJECTS, requested)) {
+        renderProject(requested);
+      } else {
+        renderHub();
+      }
+    })();
+  </script>
+</body>
+</html>

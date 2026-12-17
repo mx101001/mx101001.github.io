@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">WSL and GNS3 switch preview</title>
+  <desc id="desc">Two environment modes, WSL2 and GNS3 VM, joined by a toggle switch.</desc>
+  <rect width="800" height="500" fill="#0b0b0e"/>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="13">
+    <text x="52" y="44" fill="#8c8a82">environment switch / powershell</text>
+    <text x="748" y="44" text-anchor="end" fill="#5b6cff">hyper-v toggle</text>
+  </g>
+  <rect x="52" y="92" width="282" height="278" fill="#101014" stroke="#23232a"/>
+  <rect x="466" y="92" width="282" height="278" fill="#101014" stroke="#23232a"/>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace">
+    <text x="76" y="132" font-size="28" font-weight="700" fill="#f2f0e9">wsl2</text>
+    <text x="490" y="132" font-size="28" font-weight="700" fill="#f2f0e9">gns3 vm</text>
+    <text x="76" y="162" font-size="12" fill="#8c8a82">linux / terminal</text>
+    <text x="490" y="162" font-size="12" fill="#8c8a82">vmware / network lab</text>
+    <text x="76" y="214" font-size="14" fill="#5b6cff">$ wsl --status</text>
+    <text x="76" y="242" font-size="14" fill="#8c8a82">default distro: ubuntu</text>
+    <text x="76" y="270" font-size="14" fill="#8c8a82">hyper-v: enabled</text>
+  </g>
+  <g stroke="#5b6cff" stroke-width="2" fill="none">
+    <circle cx="560" cy="218" r="14"/><circle cx="654" cy="194" r="11"/><circle cx="678" cy="270" r="11"/>
+    <path d="M574 218L643 197M560 232L666 268M650 204L671 260M580 226L648 265"/>
+  </g>
+  <g stroke="#23232a" stroke-width="2"><path d="M334 222H466"/></g>
+  <rect x="348" y="204" width="104" height="36" rx="18" fill="#080808" stroke="#5b6cff" stroke-width="2"/>
+  <circle cx="432" cy="222" r="12" fill="#5b6cff"/>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="13">
+    <text x="52" y="418" fill="#8c8a82">switch-wsl-gns3.ps1</text>
+    <text x="748" y="418" text-anchor="end" fill="#8c8a82">one prompt, one mode</text>
+    <text x="52" y="462" fill="#8c8a82">avoids hyper-v + vmware conflicts</text>
+    <text x="748" y="462" text-anchor="end" fill="#8c8a82">source: mx101001/disable-hyper-v-to-make-gns3-work</text>
+  </g>
+</svg>

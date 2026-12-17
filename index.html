@@ -1,74 +1,302 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>Dario Mongardini</title>
-<meta name="description" content="Portfolio di Dario Mongardini: progetti, competenze e contatti, esplorabili da un terminale in una scena 3D.">
-<meta property="og:title" content="Dario Mongardini">
-<meta property="og:description" content="Progetti, competenze e contatti esplorabili da un terminale 3D.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://mx101001.github.io/">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/terminal.css">
-<script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
-</script>
-<script type="module" src="assets/app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080808">
+  <title>Dario Mongardini — software developer</title>
+  <meta name="description" content="Dario Mongardini (mx101001) is a software developer building small systems, web interfaces and experiments in Python, C, TypeScript, PHP and Java.">
+  <link rel="canonical" href="https://mx101001.github.io/">
+  <meta property="og:title" content="Dario Mongardini — software developer">
+  <meta property="og:description" content="Small systems, clear edges. Projects, experiments and notes from mx101001.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mx101001.github.io/">
+  <meta property="og:image" content="https://mx101001.github.io/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Dario Mongardini — software developer portfolio">
+  <meta property="og:site_name" content="Dario Mongardini">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dario Mongardini — software developer">
+  <meta name="twitter:description" content="Small systems, clear edges. Projects, experiments and notes from mx101001.">
+  <meta name="twitter:image" content="https://mx101001.github.io/assets/og-image.png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Dario Mongardini",
+    "alternateName": "mx101001",
+    "url": "https://mx101001.github.io/",
+    "email": "mailto:dario.mongardini@gmail.com",
+    "sameAs": ["https://github.com/mx101001"],
+    "jobTitle": "Software Developer",
+    "knowsAbout": ["Python", "C", "TypeScript", "PHP", "Java", "Web Development"]
+  }
+  </script>
 </head>
 <body>
-<a class="skip" href="#comandi">comandi</a>
+  <a class="skip-link" href="#main">skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
 
-<div id="scene" aria-hidden="true"></div>
-<div id="fallback-screen"></div>
-<div class="vignette" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="wordmark" href="#home" aria-label="Dario Mongardini — home">dario mongardini</a>
+    <p class="route-readout" aria-hidden="true"><span id="route-index">00</span> / <span id="route-name">home</span></p>
+    <a class="header-link" href="https://github.com/mx101001" target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a>
+  </header>
 
-<header class="hud hud-top">
-  <a class="brand" href="#" aria-label="Dario Mongardini">
-    <span class="brand-mark" aria-hidden="true">&gt;_</span>
-    <span class="brand-text"><strong>dario mongardini</strong><small>portfolio</small></span>
-  </a>
-  <div class="hud-top-right">
-    <span class="hud-hint">type <code>help</code></span>
-    <a class="top-link" href="https://github.com/mx101001" target="_blank" rel="noopener">github</a>
-  </div>
-</header>
+  <main id="main" tabindex="-1">
+    <section id="home" class="view view-home" data-route="home" aria-labelledby="home-title" tabindex="-1">
+      <div class="hero">
+        <p class="hero-kicker"><span class="status-dot" aria-hidden="true"></span> software developer / systems, web &amp; small experiments</p>
+        <h1 id="home-title" class="hero-name" tabindex="-1"><span>dario</span><span>mongardini<span class="accent">.</span></span></h1>
+        <p class="hero-tagline">i build small software systems and try to make them legible.</p>
+      </div>
+      <nav class="home-menu" aria-label="Portfolio sections">
+        <a class="menu-row" href="#projects">
+          <span class="menu-num">01</span>
+          <span class="menu-label">projects</span>
+          <span class="menu-note">six selected builds</span>
+          <span class="menu-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="menu-row" href="#lab">
+          <span class="menu-num">02</span>
+          <span class="menu-label">lab</span>
+          <span class="menu-note">two tiny experiments</span>
+          <span class="menu-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="menu-row" href="#featured">
+          <span class="menu-num">03</span>
+          <span class="menu-label">featured</span>
+          <span class="menu-note">one highlighted build</span>
+          <span class="menu-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="menu-row" href="#timeline">
+          <span class="menu-num">04</span>
+          <span class="menu-label">timeline</span>
+          <span class="menu-note">milestones &amp; releases</span>
+          <span class="menu-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="menu-row" href="#notes">
+          <span class="menu-num">05</span>
+          <span class="menu-label">notes</span>
+          <span class="menu-note">working notes</span>
+          <span class="menu-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="menu-row" href="#contact">
+          <span class="menu-num">06</span>
+          <span class="menu-label">contact</span>
+          <span class="menu-note">say hello</span>
+          <span class="menu-arrow" aria-hidden="true">↗</span>
+        </a>
+      </nav>
+      <div class="home-foot">
+        <span class="micro">© 2026 dario mongardini</span>
+        <span class="micro">vanilla html / css / js</span>
+      </div>
+    </section>
 
-<nav id="comandi" class="chips" aria-label="Comandi rapidi">
-  <button type="button" data-cmd="help" class="chip chip-accent">help</button>
-  <button type="button" data-cmd="about" class="chip">about</button>
-  <button type="button" data-cmd="projects" class="chip">projects</button>
-  <button type="button" data-cmd="skills" class="chip">skills</button>
-  <button type="button" data-cmd="neofetch" class="chip">neofetch</button>
-  <button type="button" data-cmd="contact" class="chip">contact</button>
-  <button type="button" data-cmd="clear" class="chip chip-dim">clear</button>
-</nav>
+    <section id="projects" class="view" data-route="projects" aria-labelledby="projects-title" tabindex="-1" hidden>
+      <div class="view-top">
+        <a class="back-link" href="#home"><span aria-hidden="true">←</span> home</a>
+        <span class="micro">01 / 06</span>
+      </div>
+      <header class="view-head">
+        <h2 id="projects-title" class="view-title" tabindex="-1">projects</h2>
+        <p class="view-lede">six public builds — from a python backtester to a 707-byte c program. open a card for notes, stack and links.</p>
+      </header>
+      <div id="projects-grid" class="projects-grid" aria-live="polite" aria-busy="true"></div>
+      <p id="projects-error" class="load-error" role="status" hidden></p>
+      <div class="view-foot"><a class="back-link" href="#home"><span aria-hidden="true">↑</span> back to index</a></div>
+    </section>
 
-<footer class="foot">
-  <span class="hit-counter" id="hit-counter" title="visite"><span class="lbl">visits&nbsp;</span></span>
-  <span class="foot-center">© 2026 dario mongardini</span>
-  <span class="task-clock" id="task-clock">--:--</span>
-</footer>
+    <section id="lab" class="view" data-route="lab" aria-labelledby="lab-title" tabindex="-1" hidden>
+      <div class="view-top">
+        <a class="back-link" href="#home"><span aria-hidden="true">←</span> home</a>
+        <span class="micro">02 / 06</span>
+      </div>
+      <header class="view-head">
+        <h2 id="lab-title" class="view-title" tabindex="-1">lab</h2>
+        <p class="view-lede">two small experiments running in plain canvas. no libraries, no build step, just rules and pixels.</p>
+      </header>
+      <div class="experiments">
+        <article class="experiment" aria-labelledby="life-title">
+          <header class="experiment-head">
+            <p class="micro">experiment 01 / cellular automaton</p>
+            <h3 id="life-title" class="experiment-title">life</h3>
+            <p class="experiment-copy">conway's b3/s23 on a torus. draw cells, step generations, or release the glider gun.</p>
+          </header>
+          <div class="experiment-stage">
+            <canvas id="life-canvas" class="lab-canvas" width="640" height="400" tabindex="0" aria-label="Conway's Game of Life grid, 64 by 40 cells. Use arrow keys to move the cursor and space to toggle a cell." aria-describedby="life-help">A Game of Life simulation. Use the buttons to run, step or seed it.</canvas>
+          </div>
+          <p id="life-help" class="sr-only">Use the arrow keys to move the cursor and the space bar to toggle a cell. You can also click or drag on the grid.</p>
+          <div class="experiment-controls">
+            <button type="button" class="pill pill-solid" id="life-toggle">run <span aria-hidden="true">↗</span></button>
+            <button type="button" class="pill" id="life-step">step</button>
+            <button type="button" class="pill" id="life-seed">new seed</button>
+            <button type="button" class="pill" id="life-clear">clear</button>
+            <span class="lab-status" id="life-status">gen 000 / alive 036</span>
+          </div>
+        </article>
 
-<label class="sr-only" for="mobile-input">Comando del terminale</label>
-<input id="mobile-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-  placeholder="help" aria-label="Input del terminale">
-<p id="sr-status" class="sr-only" aria-live="polite"></p>
+        <article class="experiment" aria-labelledby="drift-title">
+          <header class="experiment-head">
+            <p class="micro">experiment 02 / flow field</p>
+            <h3 id="drift-title" class="experiment-title">drift</h3>
+            <p class="experiment-copy">a field of particles riding slow sine waves. move your pointer across the canvas to bend the current.</p>
+          </header>
+          <div class="experiment-stage">
+            <canvas id="drift-canvas" class="lab-canvas" width="640" height="400" aria-label="Flow field particle animation. Move the pointer across it to bend the particle paths.">An animated flow field of particles.</canvas>
+          </div>
+          <div class="experiment-controls">
+            <button type="button" class="pill pill-solid" id="drift-toggle">pause</button>
+            <button type="button" class="pill" id="drift-reset">scatter</button>
+            <span class="lab-status" id="drift-status" role="status">pointer bends the field</span>
+          </div>
+        </article>
+      </div>
+      <div class="view-foot"><a class="back-link" href="#home"><span aria-hidden="true">↑</span> back to index</a></div>
+    </section>
 
-<noscript>
-  <div class="noscript-box">
-    <p>dario mongardini — portfolio</p>
-    <p>Progetti: <a href="https://github.com/mx101001/ioccc-glider-cannon">Game of Life in C</a> ·
-      <a href="https://github.com/mx101001/ekos-style-landing">EKOS landing</a></p>
-    <p>Contatti: <a href="mailto:dario.mongardini@gmail.com">dario.mongardini@gmail.com</a> ·
-      <a href="https://github.com/mx101001">GitHub</a></p>
-    <p>JavaScript necessario per il terminale 3D.</p>
-  </div>
-</noscript>
+    <section id="featured" class="view" data-route="featured" aria-labelledby="featured-title" tabindex="-1" hidden>
+      <div class="view-top">
+        <a class="back-link" href="#home"><span aria-hidden="true">←</span> home</a>
+        <span class="micro">03 / 06</span>
+      </div>
+      <header class="view-head">
+        <h2 id="featured-title" class="view-title" tabindex="-1">featured</h2>
+        <p class="view-lede">one project on the bench, running live in the frame below. change the windows and costs, watch the honest result move.</p>
+      </header>
+      <div class="featured-layout">
+        <div class="featured-copy">
+          <p class="micro">highlighted build / python / 2026</p>
+          <h3 class="featured-name">ma backtester</h3>
+          <p class="featured-desc">a small, honest backtesting lab for moving-average crossover strategies. it handles the details toy backtests skip: no look-ahead, fees, slippage, short selling, trade logs and walk-forward validation.</p>
+          <ul class="featured-list">
+            <li><span>01</span> signal from close t, position from t+1</li>
+            <li><span>02</span> commission and slippage in basis points</li>
+            <li><span>03</span> in-sample grid search, out-of-sample test</li>
+          </ul>
+          <ul class="tags" aria-label="Technologies">
+            <li>python</li><li>pandas</li><li>numpy</li><li>matplotlib</li><li>yfinance</li>
+          </ul>
+          <div class="actions">
+            <a class="pill pill-solid" href="assets/featured.html" target="_blank" rel="noopener">open full preview <span aria-hidden="true">↗</span></a>
+            <a class="pill" href="https://github.com/mx101001/ma-backtester" target="_blank" rel="noopener">source <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="featured-embed">
+          <div class="embed-frame" id="featured-embed">
+            <iframe id="featured-frame" src="assets/featured.html" title="Interactive moving-average backtest preview" loading="lazy"></iframe>
+            <div class="embed-loader" id="featured-loader"><span>loading preview…</span></div>
+            <div class="embed-fallback" id="featured-fallback" hidden>
+              <p>the embedded preview did not load.</p>
+              <a class="pill pill-solid" href="assets/featured.html" target="_blank" rel="noopener">open the demo directly <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <p class="micro embed-caption">interactive preview / synthetic prices / no look-ahead</p>
+        </div>
+      </div>
+      <div class="view-foot"><a class="back-link" href="#home"><span aria-hidden="true">↑</span> back to index</a></div>
+    </section>
+
+    <section id="timeline" class="view" data-route="timeline" aria-labelledby="timeline-title" tabindex="-1" hidden>
+      <div class="view-top">
+        <a class="back-link" href="#home"><span aria-hidden="true">←</span> home</a>
+        <span class="micro">04 / 06</span>
+      </div>
+      <header class="view-head">
+        <h2 id="timeline-title" class="view-title" tabindex="-1">timeline</h2>
+        <p class="view-lede">releases, experiments and public milestones from the repositories — a tour of what shipped and when.</p>
+      </header>
+      <div id="timeline-list" class="timeline" aria-live="polite" aria-busy="true"></div>
+      <p id="timeline-error" class="load-error" role="status" hidden></p>
+      <div class="view-foot"><a class="back-link" href="#home"><span aria-hidden="true">↑</span> back to index</a></div>
+    </section>
+
+    <section id="notes" class="view" data-route="notes" aria-labelledby="notes-title" tabindex="-1" hidden>
+      <div class="view-top">
+        <a class="back-link" href="#home"><span aria-hidden="true">←</span> home</a>
+        <span class="micro">05 / 06</span>
+      </div>
+      <header class="view-head">
+        <h2 id="notes-title" class="view-title" tabindex="-1">notes</h2>
+        <p class="view-lede">short working notes on what broke, what held up, and what the measurement actually said.</p>
+      </header>
+      <div id="notes-list" class="notes-list" aria-live="polite" aria-busy="true"></div>
+      <p id="notes-error" class="load-error" role="status" hidden></p>
+      <div class="view-foot"><a class="back-link" href="#home"><span aria-hidden="true">↑</span> back to index</a></div>
+    </section>
+
+    <section id="contact" class="view" data-route="contact" aria-labelledby="contact-title" tabindex="-1" hidden>
+      <div class="view-top">
+        <a class="back-link" href="#home"><span aria-hidden="true">←</span> home</a>
+        <span class="micro">06 / 06</span>
+      </div>
+      <header class="view-head">
+        <h2 id="contact-title" class="view-title" tabindex="-1">contact</h2>
+        <p class="view-lede">have an idea, a bug, or a weird problem worth poking at? send a note.</p>
+      </header>
+      <div class="contact-layout">
+        <div class="contact-intro">
+          <p class="micro">direct</p>
+          <a class="contact-email" href="mailto:dario.mongardini@gmail.com">dario.mongardini@gmail.com</a>
+          <div class="contact-links">
+            <a class="pill" href="https://github.com/mx101001" target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a>
+            <button type="button" class="pill" id="copy-email">copy email</button>
+          </div>
+          <p id="copy-status" class="form-status" role="status"></p>
+        </div>
+        <form id="contact-form" class="contact-form" action="mailto:dario.mongardini@gmail.com" method="post" enctype="text/plain">
+          <div class="field">
+            <label for="contact-name">name</label>
+            <input id="contact-name" name="name" type="text" autocomplete="name" required minlength="2" placeholder="your name">
+          </div>
+          <div class="field">
+            <label for="contact-email">email</label>
+            <input id="contact-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label for="contact-message">message</label>
+            <textarea id="contact-message" name="message" rows="5" required minlength="10" placeholder="what are we making?"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="pill pill-solid">send message <span aria-hidden="true">↗</span></button>
+            <p class="form-note">opens your default mail app. no backend, no tracking.</p>
+          </div>
+          <p id="form-status" class="form-status" role="status"></p>
+        </form>
+      </div>
+      <div class="view-foot"><a class="back-link" href="#home"><span aria-hidden="true">↑</span> back to index</a></div>
+    </section>
+  </main>
+
+  <dialog id="detail-modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-inner">
+      <header class="modal-top">
+        <span class="micro" id="modal-kicker">details</span>
+        <button type="button" class="modal-close" id="modal-close" aria-label="close details">close <span aria-hidden="true">✕</span></button>
+      </header>
+      <div id="modal-content" class="modal-content"></div>
+    </div>
+  </dialog>
+
+  <noscript>
+    <style>
+      .view[hidden]{display:block!important}
+      .site-header{position:absolute}
+    </style>
+    <div class="noscript-note">
+      <p><strong>dario mongardini — software developer</strong></p>
+      <p>javascript is off, so the interactive sections cannot load their data. the short version:</p>
+      <p>projects on <a href="https://github.com/mx101001">github.com/mx101001</a> · email <a href="mailto:dario.mongardini@gmail.com">dario.mongardini@gmail.com</a>.</p>
+    </div>
+  </noscript>
 </body>
 </html>

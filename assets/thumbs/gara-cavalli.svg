@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">gara cavalli preview</title>
+  <desc id="desc">Five race lanes with thread markers and one interrupted runner.</desc>
+  <rect width="800" height="500" fill="#0b0b0e"/>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="13">
+    <text x="52" y="44" fill="#8c8a82">five threads / one countdown latch</text>
+    <text x="748" y="44" text-anchor="end" fill="#5b6cff">java</text>
+  </g>
+  <g stroke="#1c1c23" stroke-width="1" stroke-dasharray="4 8">
+    <path d="M108 142H720M108 204H720M108 266H720M108 328H720M108 390H720"/>
+  </g>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="13" fill="#8c8a82">
+    <text x="52" y="146">01</text><text x="52" y="208">02</text><text x="52" y="270">03</text><text x="52" y="332">04</text><text x="52" y="394">05</text>
+    <text x="108" y="88">start</text><text x="720" y="88" text-anchor="end">finish</text>
+  </g>
+  <g stroke="#33333c" stroke-width="2"><path d="M108 76V416M720 76V416"/></g>
+  <g>
+    <path d="M108 142H612" stroke="#5b6cff" stroke-width="3"/>
+    <circle cx="612" cy="142" r="11" fill="#5b6cff"/>
+    <path d="M108 204H520" stroke="#f2f0e9" stroke-width="3" opacity=".85"/>
+    <circle cx="520" cy="204" r="11" fill="#f2f0e9"/>
+    <path d="M108 266H330" stroke="#8c8a82" stroke-width="3"/>
+    <circle cx="330" cy="266" r="11" fill="#8c8a82"/>
+    <path d="M108 328H448" stroke="#f2f0e9" stroke-width="3" opacity=".85"/>
+    <circle cx="448" cy="328" r="11" fill="#f2f0e9"/>
+    <path d="M108 390H560" stroke="#f2f0e9" stroke-width="3" opacity=".85"/>
+    <circle cx="560" cy="390" r="11" fill="#f2f0e9"/>
+  </g>
+  <g stroke="#f2f0e9" stroke-width="2.5">
+    <path d="M320 254L340 278M340 254L320 278"/>
+  </g>
+  <g font-family="'IBM Plex Mono', 'Courier New', monospace" font-size="13">
+    <text x="52" y="462" fill="#8c8a82">interrupted thread / thread-safe ranking</text>
+    <text x="748" y="462" text-anchor="end" fill="#8c8a82">source: mx101001/GaraCavalli</text>
+  </g>
+</svg>

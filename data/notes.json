@@ -1,0 +1,41 @@
+[
+  {
+    "id": "walk-forward-is-the-point",
+    "title": "walk-forward is the whole point",
+    "date": "30.11.26",
+    "excerpt": "a moving-average crossover looks fine in-sample. out-of-sample it stops being a story and becomes a measurement.",
+    "body": [
+      "The first version of the backtester looked great: a fast/slow grid search found a combination that beat buy-and-hold on the whole history. That result was mostly a memory of the data, not an edge.",
+      "Walk-forward changes the question. Each window is optimised on two years, applied to the next six months, and then forgotten before the next window starts. Stitching those out-of-sample segments together gives a number the optimiser never got to see.",
+      "The honest result was smaller, and in the long-short case it was a loss. That is still the useful result: the gap between in-sample and out-of-sample is the overfitting tax, and now it is visible in the chart instead of hidden in a single equity curve."
+    ],
+    "link": "https://github.com/mx101001/ma-backtester",
+    "link_label": "read the backtester"
+  },
+  {
+    "id": "seven-hundred-bytes",
+    "title": "seven hundred bytes of glider gun",
+    "date": "26.08.26",
+    "excerpt": "nine hex constants hold the whole gosper pattern. a readable twin keeps the obfuscation honest.",
+    "body": [
+      "The Gosper glider gun is small enough to hold in your head as a list of coordinates, and just large enough that a table of ASCII cells would blow the byte budget. Packing each row into a bitmask keeps the pattern portable and makes the obfuscated source feel like a compressed object rather than a puzzle with hidden data files.",
+      "The trick to keeping it maintainable was not clever: write the readable version first, comment it properly, then let the Makefile check that both programs emit identical bytes with cmp. Obfuscation is only fun when the readable twin is right next to it.",
+      "I also like that the source file is arranged in the shape of a glider. It is completely unnecessary for the computer and completely necessary for the joke."
+    ],
+    "link": "https://github.com/mx101001/ioccc-glider-cannon",
+    "link_label": "read the c entry"
+  },
+  {
+    "id": "typed-edges",
+    "title": "small tools, typed edges",
+    "date": "20.05.26",
+    "excerpt": "an mcp file server is mostly a few careful verbs and good error messages. zod schemas keep the edge honest.",
+    "body": [
+      "The file-reader MCP server started as an excuse to learn the protocol by building something useful instead of reading the spec cover to cover. The server is small: read a file, read a range of lines, list a directory, inspect metadata.",
+      "Most of the work went into the edges. A path that does not exist should produce a structured error result instead of taking the process down. Encodings should be an explicit enum. A recursive directory listing should stay readable when it is long.",
+      "Typed inputs do not make a tool safe on their own, but they make the contract obvious to the caller and to the model on the other side. That is enough to keep the little server predictable."
+    ],
+    "link": "https://github.com/mx101001/MCP",
+    "link_label": "read the mcp server"
+  }
+]
