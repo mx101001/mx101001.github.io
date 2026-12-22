@@ -190,6 +190,3 @@ If the site moves away from `https://mx101001.github.io/`, update the absolute U
 - No third-party JavaScript, no cookies, no analytics and no network calls beyond Google Fonts (with system fallbacks).
 - `meta` description/OG/Twitter tags, canonical URL, JSON-LD `Person`, SVG favicon, `sitemap.xml` and `robots.txt` are included.
 
-## Reference
-
-The layout and interaction pattern (oversized lowercase hero, full-screen sections, hash routing) were inspired by [bleood.online](https://bleood.online/). No text, imagery or code was copied from that site; project facts, copy, visuals and code here are original to this portfolio.
